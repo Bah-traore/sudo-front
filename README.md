@@ -36,3 +36,4 @@ existant, qui valide les structures et les règles de publication.
 Le serveur Vite sert l’interface pendant le développement. Le raccordement du
 bundle de production à une URL Django sera fait dans une étape dédiée.
 # sudo-front
+# sudo-front
