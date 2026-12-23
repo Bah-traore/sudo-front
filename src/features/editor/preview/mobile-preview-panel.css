@@ -1,0 +1,536 @@
+.mobile-preview-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 0;
+  background: var(--color-background);
+  border-left: 1px solid var(--color-border);
+  transition: width 0.3s ease;
+  z-index: 100;
+  overflow: hidden;
+}
+
+.mobile-preview-panel-open {
+  width: 500px;
+}
+
+@media (max-width: 1279px) {
+  .mobile-preview-panel {
+    width: 100%;
+    transform: translateX(100%);
+  }
+
+  .mobile-preview-panel-open {
+    width: 100%;
+    transform: translateX(0);
+  }
+}
+
+.mobile-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.mobile-preview-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.mobile-preview-close {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: var(--color-surface-elevated);
+  border-radius: 6px;
+  font-size: 1.5rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobile-preview-close:hover {
+  background: var(--color-surface-hover);
+}
+
+.mobile-preview-viewport {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  overflow: auto;
+  min-height: 0;
+}
+
+.mobile-preview-scale-wrapper {
+  transform-origin: top center;
+  transition: transform 0.2s ease;
+}
+
+.phone-frame {
+  background: #1a1a1a;
+  border-radius: 40px;
+  padding: 12px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.phone-frame-border {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  border-radius: 32px;
+  overflow: hidden;
+}
+
+.phone-frame-notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 30px;
+  background: #000;
+  border-radius: 0 0 20px 20px;
+  z-index: 10;
+}
+
+.phone-frame-screen {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.phone-preview-dark .phone-frame-screen {
+  background: #1c1c1e;
+}
+
+.phone-frame-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 20px;
+  font-size: 12px;
+  font-weight: 600;
+  background: inherit;
+}
+
+.phone-preview-light .phone-frame-status-bar {
+  color: #000;
+}
+
+.phone-preview-dark .phone-frame-status-bar {
+  color: #fff;
+}
+
+.phone-frame-time {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.phone-frame-icons {
+  display: flex;
+  gap: 6px;
+}
+
+.phone-frame-signal,
+.phone-frame-wifi,
+.phone-frame-battery {
+  display: inline-block;
+  width: 16px;
+  height: 12px;
+  background: currentColor;
+  border-radius: 2px;
+}
+
+.phone-frame-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  line-height: 1.6;
+}
+
+.phone-preview-content {
+  container-type: inline-size;
+  container-name: phone;
+}
+
+/* Défilement smooth */
+.phone-frame-content {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Styles spécifiques aux blocs pédagogiques dans l'aperçu mobile */
+.phone-preview-content .gest-pedagogical-block {
+  margin: 16px 0;
+  padding: 16px;
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.phone-preview-content .gest-pedagogical-block-title {
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.phone-preview-content .gest-pedagogical-block-title::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* Définition - Bleu */
+.phone-preview-content .gest-pedagogical-block-definition {
+  background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+  border-left: 4px solid #0284c7;
+}
+
+.phone-preview-content .gest-pedagogical-block-definition .gest-pedagogical-block-title {
+  color: #0369a1;
+}
+
+.phone-preview-content .gest-pedagogical-block-definition .gest-pedagogical-block-title::before {
+  background: #0284c7;
+}
+
+/* Propriété - Violet */
+.phone-preview-content .gest-pedagogical-block-property {
+  background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%);
+  border-left: 4px solid #9333ea;
+}
+
+.phone-preview-content .gest-pedagogical-block-property .gest-pedagogical-block-title {
+  color: #7e22ce;
+}
+
+.phone-preview-content .gest-pedagogical-block-property .gest-pedagogical-block-title::before {
+  background: #9333ea;
+}
+
+/* Théorème - Orange */
+.phone-preview-content .gest-pedagogical-block-theorem {
+  background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%);
+  border-left: 4px solid #ea580c;
+}
+
+.phone-preview-content .gest-pedagogical-block-theorem .gest-pedagogical-block-title {
+  color: #c2410c;
+}
+
+.phone-preview-content .gest-pedagogical-block-theorem .gest-pedagogical-block-title::before {
+  background: #ea580c;
+}
+
+/* Exemple - Vert */
+.phone-preview-content .gest-pedagogical-block-example {
+  background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+  border-left: 4px solid #16a34a;
+}
+
+.phone-preview-content .gest-pedagogical-block-example .gest-pedagogical-block-title {
+  color: #15803d;
+}
+
+.phone-preview-content .gest-pedagogical-block-example .gest-pedagogical-block-title::before {
+  background: #16a34a;
+}
+
+/* Méthode - Indigo */
+.phone-preview-content .gest-pedagogical-block-method {
+  background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+  border-left: 4px solid #4f46e5;
+}
+
+.phone-preview-content .gest-pedagogical-block-method .gest-pedagogical-block-title {
+  color: #4338ca;
+}
+
+.phone-preview-content .gest-pedagogical-block-method .gest-pedagogical-block-title::before {
+  background: #4f46e5;
+}
+
+/* Remarque - Gris/bleu clair */
+.phone-preview-content .gest-pedagogical-block-note {
+  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+  border-left: 4px solid #64748b;
+}
+
+.phone-preview-content .gest-pedagogical-block-note .gest-pedagogical-block-title {
+  color: #475569;
+}
+
+.phone-preview-content .gest-pedagogical-block-note .gest-pedagogical-block-title::before {
+  background: #64748b;
+}
+
+/* Erreur fréquente - Rouge */
+.phone-preview-content .gest-pedagogical-block-frequent-error {
+  background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+  border-left: 4px solid #dc2626;
+}
+
+.phone-preview-content .gest-pedagogical-block-frequent-error .gest-pedagogical-block-title {
+  color: #b91c1c;
+}
+
+.phone-preview-content .gest-pedagogical-block-frequent-error .gest-pedagogical-block-title::before {
+  background: #dc2626;
+}
+
+/* Warning - Jaune */
+.phone-preview-content .gest-pedagogical-block-warning {
+  background: linear-gradient(135deg, #fef9c3 0%, #fef08a 100%);
+  border-left: 4px solid #ca8a04;
+}
+
+.phone-preview-content .gest-pedagogical-block-warning .gest-pedagogical-block-title {
+  color: #a16207;
+}
+
+.phone-preview-content .gest-pedagogical-block-warning .gest-pedagogical-block-title::before {
+  background: #ca8a04;
+}
+
+/* Preuve - Rose */
+.phone-preview-content .gest-pedagogical-block-proof {
+  background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+  border-left: 4px solid #db2777;
+}
+
+.phone-preview-content .gest-pedagogical-block-proof .gest-pedagogical-block-title {
+  color: #be185d;
+}
+
+.phone-preview-content .gest-pedagogical-block-proof .gest-pedagogical-block-title::before {
+  background: #db2777;
+}
+
+/* Corollaire - Cyan */
+.phone-preview-content .gest-pedagogical-block-corollary {
+  background: linear-gradient(135deg, #cffafe 0%, #a5f3fc 100%);
+  border-left: 4px solid #0891b2;
+}
+
+.phone-preview-content .gest-pedagogical-block-corollary .gest-pedagogical-block-title {
+  color: #0e7490;
+}
+
+.phone-preview-content .gest-pedagogical-block-corollary .gest-pedagogical-block-title::before {
+  background: #0891b2;
+}
+
+/* Intuition - Lime */
+.phone-preview-content .gest-pedagogical-block-intuition {
+  background: linear-gradient(135deg, #ecfccb 0%, #d9f99d 100%);
+  border-left: 4px solid #65a30d;
+}
+
+.phone-preview-content .gest-pedagogical-block-intuition .gest-pedagogical-block-title {
+  color: #4d7c0f;
+}
+
+.phone-preview-content .gest-pedagogical-block-intuition .gest-pedagogical-block-title::before {
+  background: #65a30d;
+}
+
+/* Prendre note (Takeaway) - Amber */
+.phone-preview-content .gest-pedagogical-block-takeaway {
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border-left: 4px solid #d97706;
+}
+
+.phone-preview-content .gest-pedagogical-block-takeaway .gest-pedagogical-block-title {
+  color: #b45309;
+}
+
+.phone-preview-content .gest-pedagogical-block-takeaway .gest-pedagogical-block-title::before {
+  background: #d97706;
+}
+
+/* Tip - Sky */
+.phone-preview-content .gest-pedagogical-block-tip {
+  background: linear-gradient(135deg, #e0f2fe 0%, #7dd3fc 100%);
+  border-left: 4px solid #0ea5e9;
+}
+
+.phone-preview-content .gest-pedagogical-block-tip .gest-pedagogical-block-title {
+  color: #0284c7;
+}
+
+.phone-preview-content .gest-pedagogical-block-tip .gest-pedagogical-block-title::before {
+  background: #0ea5e9;
+}
+
+/* Step - Fuchsia */
+.phone-preview-content .gest-pedagogical-block-step {
+  background: linear-gradient(135deg, #fae8ff 0%, #f5d0fe 100%);
+  border-left: 4px solid #c026d3;
+}
+
+.phone-preview-content .gest-pedagogical-block-step .gest-pedagogical-block-title {
+  color: #a21caf;
+}
+
+.phone-preview-content .gest-pedagogical-block-step .gest-pedagogical-block-title::before {
+  background: #c026d3;
+}
+
+/* Formula - Slate */
+.phone-preview-content .gest-pedagogical-block-formula {
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  border-left: 4px solid #475569;
+}
+
+.phone-preview-content .gest-pedagogical-block-formula .gest-pedagogical-block-title {
+  color: #334155;
+}
+
+.phone-preview-content .gest-pedagogical-block-formula .gest-pedagogical-block-title::before {
+  background: #475569;
+}
+
+/* Figure - Emerald */
+.phone-preview-content .gest-pedagogical-block-figure {
+  background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+  border-left: 4px solid #059669;
+}
+
+.phone-preview-content .gest-pedagogical-block-figure .gest-pedagogical-block-title {
+  color: #047857;
+}
+
+.phone-preview-content .gest-pedagogical-block-figure .gest-pedagogical-block-title::before {
+  background: #059669;
+}
+
+/* Contenu des blocs */
+.phone-preview-content .gest-pedagogical-block-content {
+  color: #1e293b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.phone-preview-content .gest-pedagogical-block-content > :first-child {
+  margin-top: 0;
+}
+
+.phone-preview-content .gest-pedagogical-block-content > :last-child {
+  margin-bottom: 0;
+}
+
+/* Champs structurés dans les blocs */
+.phone-preview-content .gest-pedagogical-block-fields > p {
+  margin: 8px 0;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 6px;
+}
+
+.phone-preview-content .gest-pedagogical-block-fields > p > strong {
+  display: block;
+  color: #1e3a5f;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+/* Tableaux dans les blocs */
+.phone-preview-content .gest-pedagogical-block-table-wrap {
+  margin: 8px 0;
+  overflow-x: auto;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.phone-preview-content .gest-pedagogical-block-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.phone-preview-content .gest-pedagogical-block-table-wrap th,
+.phone-preview-content .gest-pedagogical-block-table-wrap td {
+  padding: 6px 8px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  text-align: left;
+}
+
+.phone-preview-content .gest-pedagogical-block-table-wrap th {
+  background: rgba(0, 0, 0, 0.05);
+  font-weight: 700;
+}
+
+/* Listes résumées */
+.phone-preview-content .gest-pedagogical-block-summary-list {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+
+.phone-preview-content .gest-pedagogical-block-summary-list li {
+  margin: 4px 0;
+  font-size: 13px;
+}
+
+.phone-preview-content .gest-pedagogical-block-summary-list li > span {
+  display: block;
+  margin-top: 2px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* Images dans les blocs */
+.phone-preview-content .gest-pedagogical-block-resource {
+  margin: 8px 0;
+}
+
+.phone-preview-content .gest-pedagogical-block-resource img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.phone-preview-content .gest-pedagogical-block-resource figcaption {
+  margin-top: 6px;
+  color: #64748b;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* Thème sombre */
+.phone-preview-dark .phone-preview-content .gest-pedagogical-block {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.phone-preview-dark .phone-preview-content .gest-pedagogical-block-content {
+  color: #e2e8f0;
+}
+
+.phone-preview-dark .phone-preview-content .gest-pedagogical-block-fields > p,
+.phone-preview-dark .phone-preview-content .gest-pedagogical-block-table-wrap {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.phone-preview-dark .phone-preview-content .gest-pedagogical-block-fields > p > strong {
+  color: #e2e8f0;
+}

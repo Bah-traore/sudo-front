@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "angle_unit": "radian",
+  "vectors": [
+    { "expression": "2 + 3 * 4", "variables": {}, "expected": 14, "tolerance": 1e-12 },
+    { "expression": "(2 + 3) * 4", "variables": {}, "expected": 20, "tolerance": 1e-12 },
+    { "expression": "-2^2", "variables": {}, "expected": -4, "tolerance": 1e-12 },
+    { "expression": "2^3^2", "variables": {}, "expected": 512, "tolerance": 1e-12 },
+    { "expression": "sin(0) + cos(0)", "variables": {}, "expected": 1, "tolerance": 1e-12 },
+    { "expression": "sqrt(81) + abs(-2)", "variables": {}, "expected": 11, "tolerance": 1e-12 },
+    { "expression": "min(7, 3, 5) + max(1, 4)", "variables": {}, "expected": 7, "tolerance": 1e-12 },
+    { "expression": "arrondi(-1.235, 2)", "variables": {}, "expected": -1.24, "tolerance": 1e-12 },
+    { "expression": "borner(x, 0, 10)", "variables": { "x": 15 }, "expected": 10, "tolerance": 1e-12 },
+    { "expression": "si(profondeur > 50, 1, 0)", "variables": { "profondeur": 80 }, "expected": 1, "tolerance": 1e-12 },
+    { "expression": "si(visible, 12, 4)", "variables": { "visible": true }, "expected": 12, "tolerance": 1e-12 },
+    { "expression": "x <= 3", "variables": { "x": 3 }, "expected": true }
+  ]
+}
