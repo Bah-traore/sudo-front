@@ -21,7 +21,7 @@
 .lesson-editor-button-primary { border-color: #2866c7; background: #2866c7; color: white; font-weight: 700; }
 .lesson-editor-button-primary:hover:not(:disabled) { background: #1b52a8; }
 .lesson-editor-button-secondary { color: #536d87; }
-.lesson-editor-save-status { min-width: 130px; color: #647b92; font-size: 12px; text-align: right; }
+.lesson-editor-save-status { flex: 0 0 220px; width: 220px; overflow: hidden; color: #647b92; font-size: 12px; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
 .lesson-editor-workspace { display: grid; gap: 0; overflow: clip; border: 1px solid #dce5ef; border-radius: 14px; background: #fff; }
 .lesson-editor-context-bar { display: flex; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid #e3e9f1; background: #f8fafc; color: #637990; font-size: 12px; }
 .lesson-editor-loading, .lesson-editor-error { max-width: 760px; margin: 20px auto; padding: 24px; border: 1px solid #dce5ef; border-radius: 14px; background: #fff; color: #18324d; }

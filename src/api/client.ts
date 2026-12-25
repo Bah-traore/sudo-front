@@ -27,7 +27,13 @@ function isAuthEndpoint(path: string) {
     '/api/superadmin/auth/login/',
     '/api/superadmin/auth/refresh/',
     '/api/superadmin/auth/logout/',
+    '/api/superadmin/auth/session/bootstrap/',
   ].includes(pathname)
+}
+
+function isLegacySuperadminPath(path: string) {
+  const pathname = new URL(resolveApiPath(path), window.location.origin).pathname
+  return pathname.startsWith('/superadmin/')
 }
 
 function describeError(payload: unknown, fallback: string) {
@@ -81,6 +87,17 @@ async function requestJSON<T>(path: string, options: RequestOptions = {}, retrie
       throw new ApiError('Le serveur a renvoyé une réponse JSON invalide.', response.status)
     }
   } else if (response.redirected || /<\s*(html|!doctype)/i.test(body)) {
+    // Les vues legacy /superadmin/... utilisent sessionid_superadmin, distinct du
+    // JWT utilisé par /api/superadmin/.... Si la session Django a expiré pendant
+    // que le JWT reste valide, on la restaure puis on relance une seule fois.
+    if (!retried && isLegacySuperadminPath(path)) {
+      try {
+        await postJSON('/api/superadmin/auth/session/bootstrap/', {})
+        return requestJSON<T>(path, options, true)
+      } catch {
+        // Le JWT n'est plus valide ou le compte ne permet pas la session legacy.
+      }
+    }
     throw new ApiError('Connecte-toi avec un compte superadmin, puis recharge cette page.', response.status)
   } else if (body) {
     payload = { detail: body.replace(/<[^>]*>/g, ' ').trim().slice(0, 260) }

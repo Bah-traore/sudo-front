@@ -58,9 +58,17 @@ export function saveLessonPlacement(lessonId: number, values: {
   chapter_id: number
   objective_id: number
 }) {
+  const formData: Record<string, string> = {
+    curriculum_subject_id: String(values.curriculum_subject_id),
+    chapter_id: String(values.chapter_id),
+    objective_id: String(values.objective_id),
+  }
+  if (values.placement_id !== undefined) {
+    formData.placement_id = String(values.placement_id)
+  }
   return postForm<{ success: boolean; id: number; message: string }>(
     lessonPlacementsUrl(lessonId),
-    Object.fromEntries(Object.entries(values).map(([key, value]) => [key, String(value)])),
+    formData,
   )
 }
 

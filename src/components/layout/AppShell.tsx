@@ -56,12 +56,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   const referenceActive = route.startsWith('#/apprentissage/referentiel')
   const learningActive = route.startsWith('#/apprentissage') && !referenceActive
   const usersActive = route === '#/users'
+  const cleSignatureActive = route === '#/cles-signature'
   const canManageUsers = session?.permissions.includes('users.manage') ?? false
   const pageTitle = dashboardActive
     ? 'Tableau de bord'
     : usersActive
       ? 'Utilisateurs'
-      : referenceNationalActive
+      : cleSignatureActive
+        ? 'Clés de signature'
+        : referenceNationalActive
         ? 'Référentiel national'
         : referenceActive
           ? 'Référentiel scolaire'
@@ -162,7 +165,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     ? [{ label: 'Tableau de bord' }]
     : usersActive
       ? [{ label: 'Utilisateurs' }]
-      : referenceNationalActive
+      : cleSignatureActive
+        ? [{ label: 'Clés de signature' }]
+        : referenceNationalActive
         ? [{ label: 'Référentiel', href: '#/apprentissage/referentiel' }, { label: 'Référentiel national' }]
         : referenceActive
           ? [{ label: 'Référentiel scolaire' }]
@@ -242,6 +247,15 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <a className="nav-sub-link" href="#/apprentissage/referentiel-national?etape=04">Contributeurs et Premium</a>
               </div>
             </details>
+          )}
+          {session?.role === 'superadmin' && (
+            <a className={'nav-link' + (cleSignatureActive ? ' nav-link-active' : '')} href="#/cles-signature" aria-current={cleSignatureActive ? 'page' : undefined}>
+              <span className="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4" /><path d="M11 12l8-8M16 7l2 2M14 9l2 2" /></svg>
+              </span>
+              <span>Clés de signature</span>
+              {cleSignatureActive && <span className="nav-indicator" />}
+            </a>
           )}
           {canManageUsers && (
             <a className={'nav-link' + (usersActive ? ' nav-link-active' : '')} href="#/users" aria-current={usersActive ? 'page' : undefined}>

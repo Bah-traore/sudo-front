@@ -1,9 +1,20 @@
 import { Node, mergeAttributes } from '@tiptap/core'
 import katex from 'katex'
 import { pedagogicalBlockRegistry } from '../blockRegistry'
-import { inlineContent } from '../lib/editorDocument'
+import { inlineContent, normalizeLatexSource } from '../lib/editorDocument'
 export { legacyPedagogicalBlockKinds as pedagogicalBlockKinds } from '../blockRegistry'
 export type { PedagogicalBlockType as PedagogicalBlockKind } from '../blockTypes'
+
+function renderLatexFormula(latex: string, displayMode = false): string {
+  return katex.renderToString(normalizeLatexSource(latex), {
+    displayMode,
+    throwOnError: false,
+    strict: 'ignore',
+    macros: {
+      "\\boxed": "\\boxed",
+    },
+  })
+}
 
 function renderRichTextToHtml(text: string): HTMLElement {
   const container = document.createElement('span')
@@ -24,14 +35,7 @@ function renderRichTextToHtml(text: string): HTMLElement {
     } else if (node.type === 'inlineMath' && node.attrs?.latex) {
       const mathSpan = document.createElement('span')
       try {
-        mathSpan.innerHTML = katex.renderToString(node.attrs.latex, {
-          displayMode: false,
-          throwOnError: false,
-          strict: 'ignore',
-          macros: {
-            "\\boxed": "\\boxed",
-          },
-        })
+        mathSpan.innerHTML = renderLatexFormula(node.attrs.latex)
       } catch {
         mathSpan.textContent = `$${node.attrs.latex}$`
       }
@@ -160,7 +164,13 @@ export const PedagogicalBlock = Node.create({
                   if (primary) {
                     const strong = document.createElement('strong')
                     if (field.input === 'items' && itemType === 'formula') {
-                      strong.appendChild(renderRichTextToHtml(primary))
+                      const math = document.createElement('span')
+                      try {
+                        math.innerHTML = renderLatexFormula(primary)
+                      } catch {
+                        math.textContent = primary
+                      }
+                      strong.appendChild(math)
                     } else {
                       strong.textContent = primary
                     }
@@ -224,14 +234,7 @@ export const PedagogicalBlock = Node.create({
             } else if (field.input === 'text' && definition.type === 'formula' && typeof raw === 'string') {
               // For formula blocks, render the text as LaTeX
               try {
-                content.innerHTML = katex.renderToString(raw, {
-                  displayMode: true,
-                  throwOnError: false,
-                  strict: 'ignore',
-                  macros: {
-                    "\\boxed": "\\boxed",
-                  },
-                })
+                content.innerHTML = renderLatexFormula(raw, true)
               } catch {
                 content.textContent = raw
               }

@@ -2,6 +2,7 @@ import { lazy, Suspense, useSyncExternalStore } from 'react'
 import { DashboardPage } from '../features/dashboard/pages/DashboardPage'
 import { LessonsPage } from '../features/lessons/pages/LessonsPage'
 import { UsersPage } from '../features/users/pages/UsersPage'
+import { CleSignaturePage } from '../features/security/CleSignaturePage'
 import { CountriesSystemsPage } from '../features/reference'
 import { ReferenceNationalPage } from '../features/reference-national/ReferenceNationalPage'
 import { AdminListPage } from '../features/admin-list-page'
@@ -163,6 +164,20 @@ export function AppRouter() {
       )
     }
     return <UsersPage />
+  }
+
+  if (route === '#/cles-signature') {
+    if (session?.role !== 'superadmin') {
+      return (
+        <section className="route-placeholder">
+          <span className="eyebrow">CLÉS DE SIGNATURE</span>
+          <h1>Accès réservé</h1>
+          <p>Cette page est réservée au superadmin.</p>
+          <a className="button button-primary" href="#/dashboard">Retour au tableau de bord</a>
+        </section>
+      )
+    }
+    return <CleSignaturePage />
   }
 
   if (parsedRoute.lessonId) {
