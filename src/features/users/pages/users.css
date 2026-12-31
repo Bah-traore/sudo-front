@@ -311,6 +311,60 @@
   font-size: 9px;
 }
 
+.users-totp-settings {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 4px;
+  padding: 14px;
+  border: 1px solid var(--border-subtle, #e2e8f0);
+  border-radius: 12px;
+  background: var(--surface-muted, #f8fafc);
+}
+
+.users-totp-settings > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-primary, #0f172a);
+}
+
+.users-totp-settings > div:first-child span,
+.user-totp-state,
+.users-totp-settings p {
+  color: var(--text-secondary, #64748b);
+  font-size: 12px;
+}
+
+.users-totp-settings label {
+  display: grid;
+  gap: 5px;
+  color: var(--text-secondary, #475569);
+  font-size: 12px;
+}
+
+.users-totp-settings input {
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-subtle, #cbd5e1);
+  border-radius: 8px;
+  background: white;
+  color: var(--text-primary, #0f172a);
+}
+
+.users-totp-secret {
+  overflow-wrap: anywhere;
+  padding: 10px;
+  border-radius: 8px;
+  background: white;
+  color: var(--text-primary, #0f172a);
+}
+
+.users-totp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .users-error {
   display: flex;
   align-items: center;

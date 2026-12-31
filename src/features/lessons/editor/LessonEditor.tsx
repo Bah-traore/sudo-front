@@ -14,6 +14,9 @@ import { useOfflineAutosave } from '../../editor/lib/useOfflineAutosave'
 import { isPedagogicalDocumentV3, type PedagogicalDocumentV3, type TiptapNode } from '../../editor/types/document'
 import { MobilePreviewPanel } from '../../editor/preview/MobilePreviewPanel'
 import { usePreviewStore } from '../../editor/preview/previewStore'
+import { getFangaSources } from '../../../api/fanga.api'
+import type { FangaSource } from '../../../api/fanga.api'
+import { FangaSource as FangaSourceBadge } from '../../fanga-source'
 import { canApplyDocumentResponse, isDocumentConflictCode, SerialSaveQueue } from './saveCoordination'
 import './lesson-editor.css'
 
@@ -67,6 +70,7 @@ function prepareDocumentForSave(document: PedagogicalDocumentV3): PedagogicalDoc
 
 export function LessonEditor({ lessonId, curriculumId }: LessonEditorProps) {
   const [document, setDocument] = useState<PedagogicalDocumentV3 | null>(null)
+  const [fangaSource, setFangaSource] = useState<FangaSource | null>(null)
   const [metadata, setMetadata] = useState<LessonMetadata>({ ...EMPTY_LESSON_METADATA })
   const [loading, setLoading] = useState(true)
   const [manualSaving, setManualSaving] = useState(false)
@@ -225,6 +229,14 @@ export function LessonEditor({ lessonId, curriculumId }: LessonEditorProps) {
   }, [lessonId])
 
   useEffect(() => {
+    let active = true
+    getFangaSources([{ type: 'lecon', id: Number(lessonId) }])
+      .then((response) => { if (active) setFangaSource(response.sources[`lecon:${lessonId}`] || null) })
+      .catch(() => { if (active) setFangaSource(null) })
+    return () => { active = false }
+  }, [lessonId])
+
+  useEffect(() => {
     if (!document || loadedId !== lessonId || checkedRecovery.current === lessonId) return
     checkedRecovery.current = lessonId
     let active = true
@@ -317,6 +329,8 @@ export function LessonEditor({ lessonId, curriculumId }: LessonEditorProps) {
           </button>
         </div>
       </header>
+
+      <section className="lesson-fanga-source" aria-label="Source Fanga"><span>Source de la leçon · visible dans l’aperçu</span><FangaSourceBadge source={fangaSource} /></section>
 
       {error && <div className="lesson-editor-alert" role="alert">{error}</div>}
       {autosave.status === 'error' && <div className="lesson-editor-alert" role="alert">

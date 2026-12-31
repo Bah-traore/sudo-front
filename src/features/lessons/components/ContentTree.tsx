@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { addContent, attachSubject, changeContentStatus, getAvailableSubjects, getContentChildren, getContentPath, publishLesson, reorderContent, searchContent, updateContent } from '../../../api/lessons.api'
+import { addContent, attachSubject, changeContentStatus, getAvailableSubjects, getContentChildren, getContentPath, reorderContent, searchContent, updateContent } from '../../../api/lessons.api'
 import { ApiError } from '../../../api/client'
 import { useAppToast } from '../../../app/providers'
+import { FangaPublicationDialog } from '../../fanga-publication-dialog'
+import { FangaSource as FangaSourceBadge } from '../../fanga-source'
+import { getFangaSources } from '../../../api/fanga.api'
+import type { FangaResourceRef, FangaSource } from '../../../api/fanga.api'
 import { StatusBadge } from '../../../components/ui/StatusBadge'
 import type { ContentNode, ContentSearchHit, Curriculum, SubjectChoice } from '../types/learning'
 
@@ -16,6 +20,10 @@ interface ContentTreeProps {
 
 function nodeKey(node: ContentNode) {
   return node.type + ':' + node.id
+}
+
+function flattenContentNodes(nodes: ContentNode[]): ContentNode[] {
+  return nodes.flatMap((node) => [node, ...(node.children ? flattenContentNodes(node.children) : [])])
 }
 
 const shortAddLabels: Record<string, string> = {
@@ -58,6 +66,7 @@ function describeActionError(reason: unknown, fallback: string) {
 export function ContentTree({ curriculum, routeSubjectId, routeChapterId, onOpenSubject, onOpenChapter }: ContentTreeProps) {
   const showToast = useAppToast()
   const [nodes, setNodes] = useState<ContentNode[]>([])
+  const [fangaSources, setFangaSources] = useState<Record<string, FangaSource | null>>({})
   const [rootLoading, setRootLoading] = useState(true)
   const [rootError, setRootError] = useState('')
   const [rootPage, setRootPage] = useState(1)
@@ -68,6 +77,7 @@ export function ContentTree({ curriculum, routeSubjectId, routeChapterId, onOpen
   const [busyKeys, setBusyKeys] = useState<Set<string>>(() => new Set())
   const [dialogNode, setDialogNode] = useState<ContentNode | null>(null)
   const [editDialogNode, setEditDialogNode] = useState<ContentNode | null>(null)
+  const [fangaNode, setFangaNode] = useState<ContentNode | null>(null)
   const [subjectDialogOpen, setSubjectDialogOpen] = useState(false)
   const [subjectChoices, setSubjectChoices] = useState<SubjectChoice[]>([])
   const [subjectLoading, setSubjectLoading] = useState(false)
@@ -78,6 +88,23 @@ export function ContentTree({ curriculum, routeSubjectId, routeChapterId, onOpen
   const [searchError, setSearchError] = useState('')
   const currentCurriculum = useRef(curriculum.id)
   const lastRouteFocus = useRef('')
+
+  useEffect(() => {
+    let active = true
+    const resources: FangaResourceRef[] = flattenContentNodes(nodes).flatMap((node): FangaResourceRef[] => {
+      if (node.type === 'lecon') return [{ type: 'lecon', id: Number(node.id) }]
+      if (node.type === 'exercice') return [
+        { type: 'exercice', id: Number(node.id) },
+        { type: 'correction_exercice', id: Number(node.id) },
+      ]
+      return []
+    })
+    if (!resources.length) { setFangaSources({}); return () => { active = false } }
+    getFangaSources(resources).then((response) => {
+      if (active) setFangaSources(response.sources)
+    }).catch(() => { if (active) setFangaSources({}) })
+    return () => { active = false }
+  }, [nodes])
 
   useEffect(() => {
     let current = true
@@ -263,14 +290,14 @@ export function ContentTree({ curriculum, routeSubjectId, routeChapterId, onOpen
   }
 
   async function toggleStatus(node: ContentNode) {
+    if (!node.status.value && (node.type === 'lecon' || node.type === 'exercice')) {
+      setFangaNode(node)
+      return
+    }
     const key = nodeKey(node)
     setBusyKeys((keys) => new Set(keys).add(key))
     try {
-      if (node.type === 'lecon' && !node.status.value) {
-        await publishLesson(node.id)
-      } else {
-        await changeContentStatus(curriculum.id, node, !node.status.value)
-      }
+      await changeContentStatus(curriculum.id, node, !node.status.value)
       const nextValue = !node.status.value
       const nextLabel = node.status.kind === 'actif'
         ? (nextValue ? 'Matière active' : 'Matière désactivée')
@@ -495,6 +522,7 @@ export function ContentTree({ curriculum, routeSubjectId, routeChapterId, onOpen
             <TreeRow
               key={nodeKey(node)}
               node={node}
+              sources={fangaSources}
               depth={0}
               expandedKeys={expandedKeys}
               loadingKeys={loadingKeys}
@@ -534,6 +562,8 @@ export function ContentTree({ curriculum, routeSubjectId, routeChapterId, onOpen
           <h3>{selectedNode.label}</h3>
           <p className="content-detail-context">{selectedNode.context}</p>
           {selectedNode.description && <p className="content-detail-description">{selectedNode.description}</p>}
+          {(selectedNode.type === 'lecon' || selectedNode.type === 'exercice') && <div className="content-detail-fanga-source"><span>Source du contenu</span><FangaSourceBadge source={fangaSources[`${selectedNode.type}:${selectedNode.id}`]} /></div>}
+          {selectedNode.type === 'exercice' && <div className="content-detail-fanga-source"><span>Source de la correction</span><FangaSourceBadge source={fangaSources[`correction_exercice:${selectedNode.id}`]} /></div>}
           <div className="content-detail-status"><StatusBadge active={selectedNode.status.value} label={selectedNode.status.label} /></div>
           <div className="content-detail-meta"><span>Éléments associés</span><strong>{selectedNode.children_count}</strong></div>
           <div className="content-detail-actions">
@@ -566,6 +596,21 @@ export function ContentTree({ curriculum, routeSubjectId, routeChapterId, onOpen
         onCancel={() => setSubjectDialogOpen(false)}
         onConfirm={confirmAttachSubject}
       />
+      {fangaNode && <FangaPublicationDialog
+        type={fangaNode.type as 'lecon' | 'exercice'}
+        id={Number(fangaNode.id)}
+        title={fangaNode.label}
+        onClose={() => setFangaNode(null)}
+        onPublished={(message) => {
+          const key = nodeKey(fangaNode)
+          setNodes((items) => updateNode(items, key, (current) => ({
+            ...current,
+            status: { ...current.status, value: true, label: 'Publié' },
+          })))
+          setFangaNode(null)
+          showToast(message)
+        }}
+      />}
     </section>
   )
 }
@@ -658,6 +703,7 @@ function SubjectDialog({
 
 interface TreeRowProps {
   node: ContentNode
+  sources: Record<string, FangaSource | null>
   depth: number
   expandedKeys: Set<string>
   loadingKeys: Set<string>
@@ -677,6 +723,7 @@ interface TreeRowProps {
 
 function TreeRow({
   node,
+  sources,
   depth,
   expandedKeys,
   loadingKeys,
@@ -728,6 +775,8 @@ function TreeRow({
           <button type="button" disabled={siblingIndex >= siblingCount - 1 || busyKeys.has(key)} title="Descendre" aria-label={`Descendre ${node.label}`} onClick={() => onMove(node, 'down', parentNode)}>↓</button>
         </span>
         <StatusBadge active={node.status.value} label={node.status.label} />
+        {(node.type === 'lecon' || node.type === 'exercice') && <FangaSourceBadge compact source={sources[`${node.type}:${node.id}`]} />}
+        {node.type === 'exercice' && <span className="tree-correction-source" title="Source de la correction"><FangaSourceBadge compact source={sources[`correction_exercice:${node.id}`]} /></span>}
       </div>
       {expanded && (
         <div className="tree-children">
@@ -739,6 +788,7 @@ function TreeRow({
                 <TreeRow
                   key={nodeKey(child)}
                   node={child}
+                  sources={sources}
                   depth={depth + 1}
                   expandedKeys={expandedKeys}
                   loadingKeys={loadingKeys}

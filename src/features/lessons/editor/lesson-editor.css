@@ -41,3 +41,4 @@
 .lesson-metadata-checkbox input { width: 17px; height: 17px; }
 @media (max-width: 840px) { .lesson-editor-heading { align-items: stretch; flex-direction: column; } .lesson-editor-actions { justify-content: flex-start; } .lesson-editor-save-status { text-align: left; } }
 @media (max-width: 520px) { .lesson-editor-heading { padding: 16px; } .lesson-editor-context-bar { flex-direction: column; } .lesson-metadata-grid { grid-template-columns: 1fr; } .lesson-metadata-field-wide { grid-column: auto; } }
+.lesson-fanga-source{display:grid;gap:5px;margin:0 0 12px;padding:9px 11px;border:1px solid #e0e9e3;border-radius:8px;background:#fbfdfc}.lesson-fanga-source>span{color:#748398;font-size:9px;font-weight:700}

@@ -13,7 +13,7 @@ const conflictHarness = vi.hoisted(() => {
   const harness: {
     slots: HookSlot[]
     index: number
-    draft: PedagogicalDocumentV3 | null
+    draft: { document: PedagogicalDocumentV3; metadata: any } | null
     autosaveStatus: 'idle' | 'error' | 'saved-server'
     autosaveError: string
     autosaveOptions: any
@@ -216,7 +216,7 @@ describe('LessonEditor recovery after a document conflict', () => {
       content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Brouillon local' }] }],
     })
     tree = renderLesson()
-    expect(conflictHarness.draft?.content.content?.[0].content?.[0].text).toBe('Brouillon local')
+    expect(conflictHarness.draft?.document.content.content?.[0].content?.[0].text).toBe('Brouillon local')
 
     const saveButton = () => findElement(tree, (element) => (
       element.type === 'button' && element.props.className?.includes('lesson-editor-button-primary')
@@ -229,7 +229,7 @@ describe('LessonEditor recovery after a document conflict', () => {
     expect(conflictedEditor.props.initialContent.content?.[0].content?.[0].text).toBe('Brouillon local')
     expect(saveButton().props.disabled).toBe(true)
     expect(conflictHarness.saveLessonDocument).toHaveBeenCalledTimes(1)
-    expect(conflictHarness.draft?.content.content?.[0].content?.[0].text).toBe('Brouillon local')
+    expect(conflictHarness.draft?.document.content.content?.[0].content?.[0].text).toBe('Brouillon local')
 
     await expect(conflictHarness.autosaveOptions.saveRemote(conflictHarness.autosaveOptions.value))
       .rejects.toMatchObject({ code: 'revision_stale' })

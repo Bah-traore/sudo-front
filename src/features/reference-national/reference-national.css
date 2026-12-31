@@ -1,97 +1,815 @@
-.national-reference-page { display: grid; gap: 18px; padding: 26px clamp(16px, 3vw, 42px) 34px; color: #1e2b3f; }
-.national-reference-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; }
-.national-reference-heading h1 { margin: 5px 0 0; font-size: clamp(24px, 3vw, 31px); letter-spacing: -.035em; }
-.national-reference-heading p { margin: 5px 0 0; color: #64758e; font-size: 13px; }
-.national-system-select { display: grid; gap: 6px; min-width: min(320px, 100%); color: #63738a; font-size: 11px; }
-.national-system-select select, .national-curriculum-status select { min-height: 36px; border: 1px solid #d8e1eb; border-radius: 8px; padding: 0 10px; color: #283a54; background: white; font: inherit; }
-.national-stepper { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid #dce4ed; padding: 0 4%; }
-.national-step { position: relative; display: grid; justify-items: center; gap: 6px; min-height: 68px; border: 0; padding: 2px 8px 12px; color: #62738c; background: transparent; font: inherit; font-size: 10px; }
-.national-step:not(:disabled) { cursor: pointer; }
-.national-step:disabled { cursor: default; }
-.national-step-number { z-index: 1; display: grid; width: 29px; height: 29px; place-items: center; border: 1px solid #ced9e6; border-radius: 50%; color: #46617f; background: #fff; font-weight: 700; }
-.national-step.is-current { color: #087c4b; font-weight: 700; }
-.national-step.is-current .national-step-number, .national-step.is-complete .national-step-number { border-color: #0a8a54; color: white; background: #0a8a54; }
-.national-step.is-upcoming { color: #93a0b1; }
-.national-step i { position: absolute; top: 15px; right: 50%; width: 100%; height: 2px; background: #d9e1e9; }
-.national-step:first-child i { display: none; }
-.national-step.is-complete i { background: #0a8a54; }
-.national-step-panel { display: grid; gap: 18px; border: 1px solid #e4ded2; border-radius: 14px; padding: 18px; background: #fff; }
-.national-panel-intro { display: flex; align-items: flex-start; gap: 12px; }
-.national-panel-index { display: grid; width: 32px; height: 32px; flex: 0 0 32px; place-items: center; border-radius: 10px; color: #4147df; background: #f0f1ff; font-size: 12px; font-weight: 750; }
-.national-panel-intro h2 { margin: 4px 0 0; color: #17253a; font-size: 18px; letter-spacing: -.025em; }
-.national-panel-intro p { max-width: 780px; margin: 6px 0 0; color: #63738a; font-size: 12px; line-height: 1.55; }
-.national-reference-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 12px; }
-.national-card { min-width: 0; border: 1px solid #e5e0d7; border-radius: 12px; padding: 12px; background: #fff; }
-.national-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
-.national-card-heading h3 { margin: 0; color: #18293e; font-size: 13px; }
-.national-card-heading small { display: block; margin-top: 4px; color: #7a899d; font-size: 10px; }
-.national-card-heading > button { min-height: 29px; border: 0; border-radius: 8px; padding: 0 11px; color: #fff; background: #07894e; cursor: pointer; font: inherit; font-size: 10px; font-weight: 650; }
-.national-card-help { margin: 10px 0; border-radius: 8px; padding: 9px; color: #66788c; background: #f3f7f5; font-size: 10px; line-height: 1.45; }
-.national-item { display: grid; gap: 8px; border-top: 1px solid #eeeae4; padding: 10px 0; }
-.national-item-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-.national-item-title > div { min-width: 0; }
-.national-item-title strong { display: block; overflow-wrap: anywhere; color: #183149; font-size: 11px; }
-.national-item-title small { display: block; margin-top: 4px; color: #697b8f; font-size: 9px; line-height: 1.4; }
-.national-item-description { margin: 2px 0 0; color: #718097; font-size: 10px; line-height: 1.5; }
-.national-status { display: inline-flex; flex: 0 0 auto; align-items: center; min-height: 20px; border-radius: 999px; padding: 0 8px; color: #97600a; background: #fff4dc; font-size: 9px; font-weight: 700; white-space: nowrap; }
-.national-status.is-active { color: #07804a; background: #e7f6ed; }
-.national-chip-list { display: flex; flex-wrap: wrap; gap: 5px; }
-.national-chip { max-width: 100%; border: 1px solid #e0e6e5; border-radius: 99px; padding: 4px 7px; color: #62768a; font-size: 9px; line-height: 1.2; }
-.national-actions { display: flex; flex-wrap: wrap; gap: 5px; }
-.national-actions button, .national-curriculum-status button, .national-subject-row button, .national-curriculum-meta button { min-height: 26px; border: 1px solid #d4e5dc; border-radius: 7px; padding: 0 8px; color: #087951; background: #f6fbf8; cursor: pointer; font: inherit; font-size: 9px; font-weight: 650; }
-.national-actions button:hover, .national-curriculum-status button:hover, .national-subject-row button:hover, .national-curriculum-meta button:hover { background: #ebf7f0; }
-.national-actions button:disabled { opacity: .6; cursor: wait; }
-.national-actions-footer { border-top: 1px solid #e8edf1; margin-top: 8px; padding-top: 8px; }
-.national-item-compact { gap: 6px; }
-.national-empty-card { border: 1px dashed #dbe3eb; border-radius: 8px; padding: 14px 10px; color: #738197; font-size: 10px; line-height: 1.5; }
-.national-curriculum-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, .85fr); align-items: start; gap: 12px; }
-.national-curriculum-list { display: grid; gap: 8px; }
-.national-curriculum-row { display: grid; gap: 8px; border-top: 1px solid #eeeae4; border-left: 3px solid transparent; padding: 9px 8px; }
-.national-curriculum-row.is-selected { border-left-color: #08864f; background: #f1fbf5; }
-.national-curriculum-select { display: grid; justify-items: start; gap: 4px; border: 0; padding: 0; color: #263b54; background: transparent; cursor: pointer; text-align: left; }
-.national-curriculum-select strong { font-size: 12px; }
-.national-curriculum-select span { color: #6d7c8f; font-size: 10px; }
-.national-curriculum-status { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 5px; }
-.national-curriculum-status select { min-height: 27px; font-size: 9px; }
-.national-curriculum-detail { display: grid; gap: 12px; }
-.national-curriculum-detail h3 { margin: 0; color: #1d2d42; font-size: 16px; }
-.national-curriculum-detail > p { margin: -6px 0 0; color: #677991; font-size: 11px; }
-.national-curriculum-meta { display: flex; align-items: center; gap: 7px; }
-.national-subject-list-heading { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #e8edf1; padding-top: 11px; }
-.national-subject-list-heading strong { font-size: 12px; }
-.national-subject-list-heading span { color: #718096; font-size: 9px; }
-.national-subject-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 6px; border-bottom: 1px solid #f0f2f4; padding: 7px 0; }
-.national-subject-row strong { color: #2450b2; font-size: 10px; }
-.national-subject-row > span:not(.national-status) { color: #677991; font-size: 9px; }
-.national-add-subject { min-height: 31px; border: 1px solid #d1e6da; border-radius: 7px; color: #087951; background: #f6fbf8; cursor: pointer; font: inherit; font-size: 10px; }
-.national-step-navigation { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid #dce4ed; padding-top: 12px; }
-.national-step-navigation > span { color: #6d7c8f; font-size: 10px; }
-.national-button { min-height: 34px; border: 1px solid #d5e0eb; border-radius: 8px; padding: 0 12px; color: #3e5d7d; background: white; cursor: pointer; font: inherit; font-size: 10px; font-weight: 650; }
-.national-button.is-primary { border-color: #0a8a54; color: #fff; background: #07894e; }
-.national-button:disabled { opacity: .6; cursor: wait; }
-.national-empty-state, .national-state-message, .national-error { display: grid; gap: 8px; border: 1px solid #e1e8ee; border-radius: 10px; padding: 18px; color: #62738a; background: #fff; font-size: 12px; }
-.national-empty-state strong { color: #20334b; }
-.national-empty-state .national-button { width: fit-content; text-decoration: none; display: inline-flex; align-items: center; }
-.national-error, .national-dialog-error { color: #a33636; background: #fff6f6; }
-.national-dialog-backdrop { position: fixed; z-index: 60; inset: 0; display: grid; place-items: center; overflow: auto; padding: 16px; background: rgb(21 34 54 / 42%); }
-.national-dialog { width: min(700px, 100%); max-height: min(90vh, 800px); overflow: auto; border: 1px solid #dfe5ec; border-radius: 14px; background: #fff; box-shadow: 0 24px 70px rgb(20 38 66 / 24%); }
-.national-dialog > header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #edf0f4; padding: 16px 20px; background: #fff; }
-.national-dialog h2 { margin: 4px 0 0; color: #1e3048; font-size: 16px; }
-.national-dialog > header > button { width: 32px; height: 32px; border: 0; border-radius: 8px; color: #6a7b91; background: #f4f6f8; cursor: pointer; font-size: 20px; }
-.national-dialog form { display: grid; gap: 14px; padding: 16px 20px 20px; }
-.national-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.national-form-grid label:not(.national-checkbox) { display: grid; align-content: start; gap: 6px; min-width: 0; color: #596e88; font-size: 10px; font-weight: 650; }
-.national-form-grid input:not([type=checkbox]), .national-form-grid textarea, .national-form-grid select { width: 100%; min-height: 36px; border: 1px solid #dbe3ec; border-radius: 8px; padding: 8px 10px; color: #263b54; background: white; outline: none; font: inherit; font-size: 11px; }
-.national-form-grid textarea { resize: vertical; }
-.national-form-grid input:focus, .national-form-grid textarea:focus, .national-form-grid select:focus { border-color: #8caee2; box-shadow: 0 0 0 3px rgb(52 105 194 / 9%); }
-.national-form-grid input[readonly] { color: #536782; background: #f5f8fb; }
-.national-form-grid label small { color: #748398; font-size: 9px; font-weight: 400; line-height: 1.45; }
-.national-form-grid .is-wide { grid-column: 1 / -1; }
-.national-checkbox { display: flex; align-items: center; gap: 8px; align-self: center; color: #536782; font-size: 10px; }
-.national-checkbox input { width: 15px; height: 15px; accent-color: #0a8a54; }
-.national-dialog-error { border-radius: 8px; padding: 9px 11px; font-size: 11px; }
-.national-dialog form > footer { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid #edf0f4; padding-top: 12px; }
-.national-step button:focus-visible, .national-reference-page button:focus-visible, .national-reference-page select:focus-visible, .national-dialog input:focus-visible, .national-dialog textarea:focus-visible { outline: 3px solid rgb(64 128 220 / 35%); outline-offset: 2px; }
+/* Référentiel national — assistant en 4 étapes
+   Même langage visuel que l'écran « Pays et systèmes éducatifs ». */
 
-@media (max-width: 980px) { .national-reference-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .national-curriculum-layout { grid-template-columns: 1fr; } }
-@media (max-width: 680px) { .national-reference-page { padding: 18px 12px 26px; } .national-reference-heading { align-items: stretch; flex-direction: column; } .national-reference-grid { grid-template-columns: 1fr; } .national-stepper { padding: 0; } .national-step { font-size: 8px; } .national-step-navigation { flex-wrap: wrap; } .national-step-navigation > span { order: 3; width: 100%; text-align: center; } .national-form-grid { grid-template-columns: 1fr; } .national-form-grid .is-wide { grid-column: auto; } .national-subject-row { grid-template-columns: minmax(0, 1fr) auto; } .national-curriculum-status { justify-content: flex-start; } }
+.national-reference-page {
+  display: grid;
+  gap: 16px;
+  padding: 22px clamp(16px, 2.4vw, 34px) 30px;
+  color: #1b2a3f;
+}
+
+/* ---------- En-tête ---------- */
+.national-reference-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e4e9f0;
+}
+
+.national-reference-heading-copy { min-width: 0; }
+
+.national-reference-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 7px;
+  color: #8a97a8;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.national-reference-crumbs a { color: #8a97a8; text-decoration: none; }
+.national-reference-crumbs a:hover { color: #2b5fc7; text-decoration: underline; }
+.national-reference-crumbs span[aria-current='page'] { color: #475569; }
+
+.national-reference-heading h1 {
+  margin: 0 0 6px;
+  color: #14233a;
+  font-size: clamp(22px, 2.4vw, 27px);
+  font-weight: 720;
+  letter-spacing: -0.6px;
+  line-height: 1.15;
+}
+
+.national-reference-heading p {
+  max-width: 640px;
+  margin: 0;
+  color: #64748b;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.national-system-select {
+  display: grid;
+  gap: 5px;
+  min-width: min(320px, 100%);
+  color: #7c8ea6;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.national-system-select select,
+.national-curriculum-status select {
+  min-height: 36px;
+  border: 1px solid #dbe3ec;
+  border-radius: 8px;
+  padding: 0 10px;
+  color: #2c3e57;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.national-system-select select:focus,
+.national-curriculum-status select:focus {
+  border-color: #8fb0e4;
+  box-shadow: 0 0 0 3px rgba(52, 105, 194, 0.08);
+  outline: none;
+}
+
+/* ---------- Barre de contexte système ---------- */
+.national-context-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: #fff;
+}
+
+.national-context-label {
+  color: #8a97a8;
+  font-size: 9.5px;
+  font-weight: 760;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.national-context-bar strong {
+  color: #17263b;
+  font-size: 13px;
+  font-weight: 720;
+}
+
+.national-context-country {
+  border: 1px solid #dbe5f3;
+  border-radius: 999px;
+  padding: 3px 9px;
+  color: #35578c;
+  background: #eff5ff;
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+.national-context-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-left: auto;
+  color: #7b8a9e;
+  font-size: 10.5px;
+}
+
+.national-context-counts b {
+  margin-right: 3px;
+  color: #1c2c42;
+  font-size: 12.5px;
+  font-weight: 730;
+}
+
+/* ---------- Stepper ---------- */
+.national-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 6px;
+  background: #fff;
+}
+
+.national-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 10px;
+  color: #5c6f88;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: left;
+  transition: background-color 130ms ease-out, color 130ms ease-out;
+}
+
+.national-step:hover { background: #f4f7fb; color: #1f3a63; }
+
+.national-step-number {
+  display: grid;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 1px solid #cfd9e6;
+  border-radius: 50%;
+  color: #4b6484;
+  background: #fff;
+  font-size: 10.5px;
+  font-weight: 750;
+}
+
+.national-step-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.national-step.is-current {
+  color: #0b6b45;
+  background: #edf8f2;
+  font-weight: 700;
+}
+
+.national-step.is-current .national-step-number,
+.national-step.is-complete .national-step-number {
+  border-color: #0a8a54;
+  color: #fff;
+  background: #0a8a54;
+}
+
+.national-step.is-complete { color: #2b6b52; }
+
+.national-step i {
+  position: absolute;
+  right: -6px;
+  width: 1px;
+  height: 22px;
+  background: #e2e8f0;
+}
+
+/* ---------- Panneau d'étape ---------- */
+.national-step-panel {
+  display: grid;
+  gap: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.national-panel-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.national-panel-index {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border-radius: 9px;
+  color: #3f48d8;
+  background: #eef0ff;
+  font-size: 12px;
+  font-weight: 760;
+}
+
+.national-panel-intro .eyebrow {
+  color: #7c8ea6;
+  font-size: 9.5px;
+  font-weight: 760;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+}
+
+.national-panel-intro h2 {
+  margin: 3px 0 0;
+  color: #14233a;
+  font-size: 18px;
+  font-weight: 730;
+  letter-spacing: -0.3px;
+}
+
+.national-panel-intro p {
+  max-width: 780px;
+  margin: 5px 0 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.national-reference-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.national-card {
+  min-width: 0;
+  border: 1px solid #e6ebf2;
+  border-radius: 11px;
+  padding: 13px;
+  background: #fff;
+}
+
+.national-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 9px;
+}
+
+.national-card-heading h3 {
+  margin: 0;
+  color: #1c2c42;
+  font-size: 13px;
+  font-weight: 720;
+}
+
+.national-card-heading small {
+  display: block;
+  margin-top: 3px;
+  color: #8a97a8;
+  font-size: 10px;
+}
+
+.national-card-heading > button {
+  min-height: 29px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 7px;
+  padding: 0 11px;
+  color: #fff;
+  background: #07894e;
+  cursor: pointer;
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+.national-card-heading > button:hover { background: #067a45; }
+
+.national-card-help {
+  margin: 10px 0;
+  border-radius: 7px;
+  padding: 8px 9px;
+  color: #66788c;
+  background: #f4f7f9;
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.national-item {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid #eef1f5;
+  padding: 10px 0;
+}
+
+.national-item-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.national-item-title > div { min-width: 0; }
+
+.national-item-title strong {
+  display: block;
+  overflow-wrap: anywhere;
+  color: #1b324c;
+  font-size: 12px;
+  font-weight: 680;
+}
+
+.national-item-title small {
+  display: block;
+  margin-top: 3px;
+  color: #6f8096;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.national-item-description {
+  margin: 2px 0 0;
+  color: #718097;
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.national-status {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  min-height: 20px;
+  border-radius: 999px;
+  padding: 0 8px;
+  color: #8a5a0a;
+  background: #fdf3da;
+  font-size: 9.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.national-status.is-active { color: #0b6b45; background: #e6f6ed; }
+
+.national-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.national-chip {
+  max-width: 100%;
+  border: 1px solid #e0e6ec;
+  border-radius: 999px;
+  padding: 4px 8px;
+  color: #5b6f88;
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+.national-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.national-actions button,
+.national-curriculum-status button,
+.national-subject-row button,
+.national-curriculum-meta button {
+  min-height: 27px;
+  border: 1px solid #d4e5dc;
+  border-radius: 7px;
+  padding: 0 9px;
+  color: #08724b;
+  background: #f5faf7;
+  cursor: pointer;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.national-actions button:hover,
+.national-curriculum-status button:hover,
+.national-subject-row button:hover,
+.national-curriculum-meta button:hover { background: #e9f5ef; }
+
+.national-actions button:disabled { opacity: 0.6; cursor: wait; }
+
+.national-actions-footer {
+  border-top: 1px solid #eef1f5;
+  margin-top: 8px;
+  padding-top: 8px;
+}
+
+.national-item-compact { gap: 6px; }
+
+.national-empty-card {
+  border: 1px dashed #d9e1eb;
+  border-radius: 8px;
+  padding: 14px 10px;
+  color: #71829a;
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+/* ---------- Étape 03 : programmes ---------- */
+.national-curriculum-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(290px, 0.9fr);
+  align-items: start;
+  gap: 12px;
+}
+
+.national-curriculum-list { display: grid; gap: 6px; }
+
+.national-curriculum-row {
+  display: grid;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 9px 10px;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out;
+}
+
+.national-curriculum-row + .national-curriculum-row { border-top-color: #eef1f5; border-radius: 0 0 8px 8px; }
+
+.national-curriculum-row:hover { background: #f8fafc; }
+
+.national-curriculum-row.is-selected {
+  border-color: #bfe4d0;
+  background: #f0faf4;
+  box-shadow: inset 3px 0 #08864f;
+}
+
+.national-curriculum-select {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+  border: 0;
+  padding: 0;
+  color: #243a54;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.national-curriculum-select strong { font-size: 12px; font-weight: 680; }
+.national-curriculum-select span { color: #6d7c8f; font-size: 10.5px; }
+
+.national-curriculum-status {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.national-curriculum-status select { min-height: 27px; padding: 0 6px; font-size: 10px; }
+
+.national-curriculum-detail {
+  display: grid;
+  gap: 11px;
+  position: sticky;
+  top: 72px;
+}
+
+.national-curriculum-detail .eyebrow {
+  color: #7c8ea6;
+  font-size: 9.5px;
+  font-weight: 760;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+}
+
+.national-curriculum-detail h3 { margin: 0; color: #17263b; font-size: 16px; font-weight: 730; }
+.national-curriculum-detail > p { margin: -6px 0 0; color: #6a7b91; font-size: 11px; }
+
+.national-curriculum-meta { display: flex; align-items: center; gap: 7px; }
+
+.national-subject-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #eef1f5;
+  padding-top: 11px;
+}
+
+.national-subject-list-heading strong { font-size: 12px; }
+.national-subject-list-heading span { color: #8a97a8; font-size: 10px; }
+
+.national-subject-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid #f0f2f5;
+  padding: 7px 0;
+}
+
+.national-subject-row strong { color: #2a52a8; font-size: 11px; font-weight: 650; }
+.national-subject-row > span:not(.national-status) { color: #6f8096; font-size: 10px; }
+
+.national-add-subject {
+  min-height: 32px;
+  border: 1px solid #cfe4d8;
+  border-radius: 7px;
+  color: #08724b;
+  background: #f5faf7;
+  cursor: pointer;
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+.national-add-subject:hover { background: #e9f5ef; }
+
+/* ---------- Navigation entre étapes ---------- */
+.national-step-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid #e4e9f0;
+  padding-top: 13px;
+}
+
+.national-step-navigation > span { color: #6d7c8f; font-size: 11px; }
+
+.national-button {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #d5e0eb;
+  border-radius: 8px;
+  padding: 0 14px;
+  color: #3a5677;
+  background: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.national-button:hover { border-color: #bfd0e4; background: #f7faff; }
+
+.national-button.is-primary {
+  border-color: #07894e;
+  color: #fff;
+  background: #07894e;
+}
+
+.national-button.is-primary:hover { background: #067a45; }
+.national-button:disabled { opacity: 0.6; cursor: wait; }
+
+/* ---------- États ---------- */
+.national-empty-state,
+.national-state-message,
+.national-error {
+  display: grid;
+  gap: 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 18px;
+  color: #5f7189;
+  background: #fff;
+  font-size: 12px;
+}
+
+.national-empty-state strong { color: #1c2c42; font-size: 13px; }
+
+.national-empty-state .national-button {
+  width: fit-content;
+  margin-top: 4px;
+}
+
+.national-error,
+.national-dialog-error { color: #9c3a36; background: #fff6f6; border-color: #f0d7d4; }
+
+/* ---------- Dialogue d'édition ---------- */
+.national-dialog-backdrop {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(3px);
+}
+
+.national-dialog {
+  width: min(700px, 100%);
+  max-height: min(90vh, 800px);
+  overflow: auto;
+  border: 1px solid #dde4ee;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.24);
+}
+
+.national-dialog > header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #edf1f5;
+  padding: 16px 20px;
+  background: #fff;
+}
+
+.national-dialog h2 { margin: 4px 0 0; color: #17263b; font-size: 16px; font-weight: 720; }
+
+.national-dialog > header > button {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border: 0;
+  border-radius: 8px;
+  color: #64748b;
+  background: #f3f5f8;
+  cursor: pointer;
+  font-size: 19px;
+}
+
+.national-dialog > header > button:hover { background: #e9edf3; color: #334155; }
+
+.national-dialog form { display: grid; gap: 14px; padding: 16px 20px 20px; }
+
+.national-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.national-form-grid label:not(.national-checkbox) {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  color: #5b6c82;
+  font-size: 11px;
+  font-weight: 640;
+}
+
+.national-form-grid input:not([type=checkbox]),
+.national-form-grid textarea,
+.national-form-grid select {
+  width: 100%;
+  min-height: 38px;
+  border: 1px solid #dbe3ec;
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: #2c3e57;
+  background: #fff;
+  outline: none;
+  font: inherit;
+  font-size: 12px;
+}
+
+.national-form-grid textarea { resize: vertical; }
+
+.national-form-grid input:focus,
+.national-form-grid textarea:focus,
+.national-form-grid select:focus {
+  border-color: #8fb0e4;
+  box-shadow: 0 0 0 3px rgba(52, 105, 194, 0.09);
+}
+
+.national-form-grid input[readonly] { color: #506380; background: #f5f8fb; }
+
+.national-form-grid label small {
+  color: #7b8a9e;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.national-form-grid .is-wide { grid-column: 1 / -1; }
+
+.national-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: center;
+  color: #5b6c82;
+  font-size: 11.5px;
+}
+
+.national-checkbox input { width: 15px; height: 15px; accent-color: #0a8a54; }
+
+.national-dialog-error { border-radius: 8px; padding: 9px 11px; font-size: 11.5px; }
+
+.national-dialog form > footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  border-top: 1px solid #edf1f5;
+  padding-top: 13px;
+}
+
+.national-step button:focus-visible,
+.national-reference-page button:focus-visible,
+.national-reference-page select:focus-visible,
+.national-dialog input:focus-visible,
+.national-dialog textarea:focus-visible,
+.national-dialog select:focus-visible {
+  outline: 3px solid rgba(64, 128, 220, 0.35);
+  outline-offset: 2px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 980px) {
+  .national-reference-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .national-curriculum-layout { grid-template-columns: 1fr; }
+  .national-curriculum-detail { position: static; }
+}
+
+@media (max-width: 680px) {
+  .national-reference-page { padding: 16px 12px 24px; }
+  .national-reference-heading { align-items: stretch; flex-direction: column; }
+  .national-context-counts { margin-left: 0; }
+  .national-stepper { grid-template-columns: repeat(2, 1fr); }
+  .national-step i { display: none; }
+  .national-step-panel { padding: 14px; }
+  .national-reference-grid { grid-template-columns: 1fr; }
+  .national-step-navigation > span { order: 3; width: 100%; text-align: center; }
+  .national-form-grid { grid-template-columns: 1fr; }
+  .national-form-grid .is-wide { grid-column: auto; }
+  .national-subject-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .national-curriculum-status { justify-content: flex-start; }
+}
+
+/* ---------- Pagination des longues listes ---------- */
+.paged-list { display: grid; gap: 0; min-width: 0; }
+.paged-list-items { display: grid; min-width: 0; }
+.paged-list-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid #eef1f5;
+  margin-top: 4px;
+  padding-top: 9px;
+  color: #7b8a9e;
+  font-size: 10.5px;
+}
+.paged-list-range { font-variant-numeric: tabular-nums; }
+.paged-list-controls { display: flex; align-items: center; gap: 6px; }
+.paged-list-page { min-width: 72px; color: #5b6f88; font-weight: 650; text-align: center; font-variant-numeric: tabular-nums; }
+.paged-list-button {
+  display: inline-flex;
+  min-height: 27px;
+  align-items: center;
+  border: 1px solid #d5e0eb;
+  border-radius: 7px;
+  padding: 0 9px;
+  color: #3a5677;
+  background: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 650;
+}
+.paged-list-button:hover:not(:disabled) { border-color: #bfd0e4; background: #f5f9ff; }
+.paged-list-button:disabled { opacity: .45; cursor: not-allowed; }

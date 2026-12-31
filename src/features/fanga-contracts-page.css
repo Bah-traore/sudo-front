@@ -1,0 +1,138 @@
+.fanga-contracts-page {
+  display: grid;
+  gap: 18px;
+  padding: 26px 28px 44px;
+  color: #203247;
+}
+.fanga-contracts-page button {
+  min-height: 36px;
+  padding: 8px 13px;
+  border: 1px solid #d4e0d8;
+  border-radius: 9px;
+  color: #34475a;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fanga-contracts-page button:disabled { opacity: .55; cursor: default; }
+.fanga-contracts-page button.is-primary { border-color: #08784e; color: #fff; background: #08784e; }
+.fanga-contracts-page button.is-danger { border-color: #edc8c3; color: #9a2c21; background: #fff8f6; }
+.fanga-contracts-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 26px;
+  border: 1px solid #dce8e1;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #fff 0%, #f1f8f4 100%);
+}
+.fanga-contracts-hero span,
+.fanga-contract-editor header span,
+.fanga-contract-detail > header span {
+  color: #08784e;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.fanga-contracts-hero h1 { margin: 6px 0; color: #172739; font-size: 25px; }
+.fanga-contracts-hero p { margin: 0; color: #65768a; font-size: 13px; }
+.fanga-contracts-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.fanga-contracts-nav a { padding: 8px 11px; border: 1px solid #e0e9e4; border-radius: 8px; color: #536579; background: #fff; font-size: 11px; font-weight: 700; text-decoration: none; }
+.fanga-contracts-nav a.is-active { border-color: #b6ddc8; color: #08784e; background: #eff8f2; }
+.fanga-contracts-panel {
+  overflow: hidden;
+  border: 1px solid #e0e9e4;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 18px rgba(20, 45, 34, .04);
+}
+.fanga-contracts-panel-head,
+.fanga-contract-editor > header {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e8efeb;
+  background: #fafcfb;
+}
+.fanga-contracts-panel-head h2,
+.fanga-contract-editor h2 { margin: 0 0 4px; color: #203247; font-size: 16px; }
+.fanga-contracts-panel-head p { margin: 0; color: #718094; font-size: 12px; }
+.fanga-contract-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 20px;
+  border-top: 1px solid #edf1ee;
+}
+.fanga-contract-row.is-current { background: #f3faf6; }
+.fanga-contract-row-main { display: grid; gap: 5px; min-width: 0; }
+.fanga-contract-row-main h3 { margin: 2px 0 0; font-size: 15px; }
+.fanga-contract-row-main p,
+.fanga-contract-row-main small { margin: 0; color: #718094; font-size: 11px; }
+.fanga-contract-state { width: max-content; padding: 4px 8px; border-radius: 20px; font-size: 10px; font-weight: 800; }
+.state-brouillon { color: #775611; background: #fff3cf; }
+.state-publie { color: #08784e; background: #e4f5eb; }
+.state-archive { color: #607083; background: #edf0f2; }
+.fanga-contract-row-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 7px; }
+.fanga-contract-editor { padding-bottom: 18px; }
+.fanga-contract-editor form { display: grid; gap: 14px; padding: 18px 20px 0; }
+.fanga-contracts-form-grid { display: grid; grid-template-columns: minmax(150px, .6fr) minmax(260px, 1.4fr); gap: 12px; }
+.fanga-contract-editor label,
+.fanga-contracts-totp label { display: grid; gap: 6px; color: #4a5e72; font-size: 11px; font-weight: 750; }
+.fanga-contract-editor input:not([type="checkbox"]),
+.fanga-contract-editor textarea,
+.fanga-contracts-totp input {
+  width: 100%;
+  min-height: 38px;
+  padding: 9px 10px;
+  border: 1px solid #d3ded8;
+  border-radius: 8px;
+  color: #203247;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+}
+.fanga-contract-editor textarea { resize: vertical; line-height: 1.5; }
+.fanga-contract-renewal { display: flex !important; align-items: center; gap: 9px !important; }
+.fanga-contract-renewal input { width: 16px; height: 16px; }
+.fanga-contract-document { margin: 0; color: #607083; font-size: 12px; }
+.fanga-contract-editor footer,
+.fanga-contract-detail footer { display: flex; justify-content: end; gap: 8px; padding-top: 4px; }
+.fanga-contracts-notice,
+.fanga-contracts-error { padding: 12px 15px; border-radius: 9px; color: #704500; background: #fff5d8; font-size: 12px; }
+.fanga-contracts-error { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #982e24; background: #fff0ed; }
+.fanga-contracts-muted { margin: 0; padding: 18px 20px; color: #718094; font-size: 12px; }
+.fanga-contracts-totp { display: grid; gap: 14px; max-width: 650px; padding: 22px; }
+.fanga-contracts-totp form { display: grid; justify-items: start; gap: 13px; }
+.fanga-contracts-totp h2 { margin: 0; font-size: 17px; }
+.fanga-contracts-totp p { margin: 0; color: #65768a; font-size: 12px; line-height: 1.5; }
+.fanga-contracts-totp label { width: min(100%, 380px); }
+.fanga-contracts-secret { display: grid; gap: 7px; padding: 12px; border: 1px solid #dce9e1; border-radius: 8px; background: #f4faf6; overflow-wrap: anywhere; }
+.fanga-contracts-secret small { color: #65768a; }
+.fanga-contracts-overlay { position: fixed; z-index: 90; inset: 0; display: grid; place-items: center; padding: 24px; background: rgba(15, 29, 23, .54); }
+.fanga-contracts-detail { display: grid; gap: 14px; width: min(100%, 980px); max-height: min(90vh, 900px); overflow: auto; padding: 20px; border: 1px solid #dce7e0; border-radius: 14px; background: #fff; box-shadow: 0 22px 80px rgba(0, 0, 0, .25); }
+.fanga-contracts-detail > header { display: flex; justify-content: space-between; align-items: start; gap: 20px; }
+.fanga-contracts-detail > header h2 { margin: 4px 0; }
+.fanga-contract-detail-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.fanga-contract-detail-meta span { padding: 6px 9px; border-radius: 20px; color: #335344; background: #edf7f1; font-size: 11px; }
+.fanga-contract-preview { max-height: 280px; overflow: auto; padding: 14px; border: 1px solid #e0e8e3; border-radius: 9px; background: #fafcfb; white-space: pre-wrap; font: inherit; font-size: 12px; line-height: 1.55; }
+.fanga-contract-detail h3 { margin: 4px 0 0; }
+.fanga-contract-acceptance-table-wrap { overflow: auto; }
+.fanga-contract-acceptance-table-wrap table { width: 100%; border-collapse: collapse; text-align: left; font-size: 11px; }
+.fanga-contract-acceptance-table-wrap th,
+.fanga-contract-acceptance-table-wrap td { padding: 9px 8px; border-bottom: 1px solid #e9efeb; vertical-align: top; }
+.fanga-contract-acceptance-table-wrap th { color: #526579; background: #f7faf8; }
+.fanga-contract-acceptance-table-wrap td:first-child { min-width: 180px; }
+.fanga-contract-acceptance-table-wrap td:first-child small { display: block; color: #768699; }
+@media (max-width: 760px) {
+  .fanga-contracts-page { padding: 14px; }
+  .fanga-contracts-hero,.fanga-contract-row { align-items: stretch; flex-direction: column; }
+  .fanga-contract-row-actions { justify-content: start; }
+  .fanga-contracts-form-grid { grid-template-columns: 1fr; }
+  .fanga-contracts-overlay { padding: 8px; }
+  .fanga-contracts-detail { max-height: 96vh; padding: 14px; }
+}

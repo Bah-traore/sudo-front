@@ -82,9 +82,10 @@ function listUrl(path: string, values: Record<string, string>) {
   return `${path}?${params.toString()}`
 }
 
-export function getAdminContentList(kind: string, values: Record<string, string>) {
+export function getAdminContentList(kind: string, values: Record<string, string | boolean>) {
   return getJSON<ContentListPayload>(listUrl(
-    `/superadmin/apprentissage/contenus/${encodeURIComponent(kind)}/`, values,
+    `/superadmin/apprentissage/contenus/${encodeURIComponent(kind)}/`,
+    Object.fromEntries(Object.entries(values).map(([key, value]) => [key, String(value)])),
   ))
 }
 

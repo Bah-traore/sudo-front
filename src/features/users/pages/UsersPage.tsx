@@ -3,11 +3,15 @@ import type { FormEvent } from 'react'
 import {
   createPlatformUser,
   getPlatformUsers,
+  resetPlatformUserTotp,
   setPlatformUserActive,
   updatePlatformUser,
 } from '../../../api/users.api'
 import type { PlatformUser, PlatformUserWrite } from '../../../api/users.api'
 import type { PlatformRole } from '../../../api/auth.api'
+import {
+  confirmFangaTotp, disableFangaTotp, getFangaTotpStatus, resetFangaTotp, setupFangaTotp,
+} from '../../../api/contributors.api'
 import { useAdminSession } from '../../../app/AuthGate'
 import { useAppToast } from '../../../app/providers'
 import './users.css'
@@ -91,6 +95,21 @@ export function UsersPage() {
     }
   }
 
+  async function resetTotp(user: PlatformUser) {
+    if (!user.totp || user.totp.state === 'DISABLED') return
+    if (!window.confirm('Réinitialiser le dispositif TOTP de ' + (user.full_name || user.username) + ' ? La personne devra le configurer à nouveau.')) return
+    setBusyUser(user.id)
+    try {
+      await resetPlatformUserTotp(user.id)
+      showToast('Le dispositif TOTP a été réinitialisé.')
+      setRefreshKey((value) => value + 1)
+    } catch (reason) {
+      showToast(reason instanceof Error ? reason.message : 'Impossible de réinitialiser le TOTP.', 'error')
+    } finally {
+      setBusyUser(null)
+    }
+  }
+
   const totalPages = Math.max(1, Math.ceil(count / PAGE_SIZE))
   const isAdmin = session?.role === 'admin'
 
@@ -157,17 +176,21 @@ export function UsersPage() {
                     <th scope="col">Utilisateur</th>
                     <th scope="col">Rôle</th>
                     <th scope="col">Statut</th>
+                    <th scope="col">TOTP Superadmin</th>
                     <th scope="col">Dernière connexion</th>
                     <th scope="col"><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
                 <tbody>
                   {loading && users.length === 0 ? (
-                    <tr><td className="users-empty" colSpan={5}>Chargement des utilisateurs…</td></tr>
+                    <tr><td className="users-empty" colSpan={6}>Chargement des utilisateurs…</td></tr>
                   ) : users.length === 0 ? (
-                    <tr><td className="users-empty" colSpan={5}>Aucun utilisateur ne correspond à cette recherche.</td></tr>
+                    <tr><td className="users-empty" colSpan={6}>Aucun utilisateur ne correspond à cette recherche.</td></tr>
                   ) : users.map((user) => {
                     const protectedUser = isAdmin && user.role === 'superadmin'
+                    const totpLabel = user.totp?.state === 'ACTIVE'
+                      ? user.totp.verified ? 'Actif et vérifié' : 'Actif, état à vérifier'
+                      : user.totp?.state === 'PENDING' ? 'Configuration en attente' : 'Désactivé'
                     return (
                       <tr key={user.id}>
                         <td>
@@ -181,6 +204,7 @@ export function UsersPage() {
                         </td>
                         <td><span className={'user-role user-role-' + (user.role || 'none')}>{user.role ? roleLabels[user.role] : 'Sans rôle'}</span></td>
                         <td><span className={'user-status' + (user.is_active ? ' user-status-active' : ' user-status-inactive')}><i />{user.is_active ? 'Actif' : 'Désactivé'}</span></td>
+                        <td>{user.role === 'superadmin' ? <span className="user-totp-state">{totpLabel}</span> : '—'}</td>
                         <td className="user-last-login">{formatDate(user.last_login)}</td>
                         <td>
                           <div className="user-actions">
@@ -193,6 +217,11 @@ export function UsersPage() {
                             >
                               {busyUser === user.id ? '…' : user.is_active ? 'Désactiver' : 'Activer'}
                             </button>
+                            {session?.role === 'superadmin' && user.role === 'superadmin' && user.totp && user.totp.state !== 'DISABLED' && (
+                              <button type="button" className="user-action-toggle" disabled={busyUser === user.id} onClick={() => void resetTotp(user)}>
+                                Réinitialiser TOTP
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -222,6 +251,7 @@ export function UsersPage() {
         <UserDialog
           user={dialogUser}
           isAdmin={isAdmin}
+          isSelf={dialogUser?.id === session?.id}
           onClose={() => setDialogUser(undefined)}
           onSaved={saveComplete}
         />
@@ -233,11 +263,13 @@ export function UsersPage() {
 function UserDialog({
   user,
   isAdmin,
+  isSelf,
   onClose,
   onSaved,
 }: {
   user: PlatformUser | null
   isAdmin: boolean
+  isSelf: boolean
   onClose: () => void
   onSaved: () => Promise<void>
 }) {
@@ -327,6 +359,7 @@ function UserDialog({
               />
             </label>
           </div>
+          {user?.role === 'superadmin' && <TotpSettings user={user} isSelf={isSelf} />}
           {error && <div className="users-form-error" role="alert">{error}</div>}
           <div className="users-dialog-actions">
             <button className="button button-secondary" type="button" onClick={onClose} disabled={saving}>Annuler</button>
@@ -335,5 +368,106 @@ function UserDialog({
         </form>
       </section>
     </div>
+  )
+}
+
+function TotpSettings({ user, isSelf }: { user: PlatformUser; isSelf: boolean }) {
+  const [status, setStatus] = useState(user.totp)
+  const [password, setPassword] = useState('')
+  const [code, setCode] = useState('')
+  const [secret, setSecret] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (!isSelf) return
+    let active = true
+    getFangaTotpStatus().then((result) => {
+      if (active) setStatus({
+        state: result.state,
+        enabled: result.configured,
+        verified: result.verified,
+        confirmed_at: result.confirmed_at,
+      })
+    }).catch((reason: unknown) => {
+      if (active) setError(reason instanceof Error ? reason.message : 'État TOTP indisponible.')
+    })
+    return () => { active = false }
+  }, [isSelf])
+
+  async function prepare() {
+    setBusy(true)
+    setError('')
+    try {
+      const result = await setupFangaTotp(password)
+      setSecret(result.secret)
+      setPassword('')
+      setStatus({ state: 'PENDING', enabled: false, verified: false, confirmed_at: null })
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'La configuration TOTP a échoué.')
+    } finally { setBusy(false) }
+  }
+
+  async function confirm() {
+    setBusy(true)
+    setError('')
+    try {
+      await confirmFangaTotp(code)
+      const result = await getFangaTotpStatus()
+      setStatus({ state: result.state, enabled: result.configured, verified: result.verified, confirmed_at: result.confirmed_at })
+      setSecret('')
+      setCode('')
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Le code TOTP est invalide.')
+    } finally { setBusy(false) }
+  }
+
+  async function disable(reset: boolean) {
+    setBusy(true)
+    setError('')
+    try {
+      if (reset) await resetFangaTotp(password, code)
+      else await disableFangaTotp(password, code)
+      setStatus({ state: 'DISABLED', enabled: false, verified: false, confirmed_at: null })
+      setPassword('')
+      setCode('')
+      setSecret('')
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'La modification du TOTP a échoué.')
+    } finally { setBusy(false) }
+  }
+
+  const statusLabel = status?.state === 'ACTIVE'
+    ? status.verified ? 'Actif et vérifié' : 'Actif, état à vérifier'
+    : status?.state === 'PENDING' ? 'Configuration en attente' : 'Désactivé'
+
+  return (
+    <section className="users-totp-settings" aria-label="Paramètres TOTP Superadmin">
+      <div><strong>Authentification TOTP</strong><span>{statusLabel}</span></div>
+      {!isSelf && <p>La personne configure son dispositif depuis son propre compte. Le Superadmin autorisé peut le réinitialiser depuis la liste.</p>}
+      {isSelf && status?.state !== 'ACTIVE' && !secret && <>
+        <label><span>Mot de passe actuel</span><input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} /></label>
+        <button className="button button-secondary" type="button" disabled={busy || !password} onClick={() => void prepare()}>
+          {busy ? 'Préparation…' : status?.state === 'PENDING' ? 'Recommencer la configuration' : 'Configurer le TOTP'}
+        </button>
+      </>}
+      {isSelf && secret && <>
+        <p>Ajoute cette clé dans ton application d’authentification, puis confirme le code courant.</p>
+        <code className="users-totp-secret">{secret}</code>
+        <label><span>Code à 6 chiffres</span><input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} /></label>
+        <button className="button button-primary" type="button" disabled={busy || code.length !== 6} onClick={() => void confirm()}>
+          Confirmer et activer
+        </button>
+      </>}
+      {isSelf && status?.state === 'ACTIVE' && <>
+        <label><span>Mot de passe actuel</span><input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} /></label>
+        <label><span>Code à 6 chiffres</span><input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} /></label>
+        <div className="users-totp-actions">
+          <button className="button button-secondary" type="button" disabled={busy || !password || code.length !== 6} onClick={() => void disable(false)}>Désactiver</button>
+          <button className="button button-secondary" type="button" disabled={busy || !password || code.length !== 6} onClick={() => void disable(true)}>Réinitialiser le dispositif</button>
+        </div>
+      </>}
+      {error && <p className="users-form-error" role="alert">{error}</p>}
+    </section>
   )
 }

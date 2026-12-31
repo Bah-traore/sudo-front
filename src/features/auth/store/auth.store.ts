@@ -1,14 +1,16 @@
 import { create } from 'zustand'
 import { ApiError } from '../../../api/client'
-import { getAdminSession, loginAdmin, logoutAdmin } from '../../../api/auth.api'
+import { getAdminLoginTotpStatus, getAdminSession, loginAdmin, logoutAdmin, verifyAdminLoginTotp } from '../../../api/auth.api'
 import type { AuthStatus, AuthUser, LoginCredentials } from '../types/auth'
 
 interface AuthStore {
   status: AuthStatus
   user: AuthUser | null
   message: string | null
+  totpChallenge: boolean
   initialize: () => Promise<void>
   login: (credentials: LoginCredentials) => Promise<void>
+  verifyTotp: (code: string) => Promise<void>
   logout: () => Promise<void>
   clearSession: () => void
 }
@@ -30,6 +32,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
   status: 'loading',
   user: null,
   message: null,
+  totpChallenge: false,
 
   initialize: () => {
     if (initializationPromise) return initializationPromise
@@ -41,11 +44,14 @@ export const useAuthStore = create<AuthStore>((set) => ({
       })
       .catch((reason: unknown) => {
         const status = statusForError(reason)
-        set({
-          status,
-          user: null,
-          message: status === 'error' ? errorMessage(reason) : null,
-        })
+        if (status === 'anonymous') {
+          return getAdminLoginTotpStatus().then(({ pending }) => {
+            set({ status, user: null, message: null, totpChallenge: pending })
+          }).catch(() => {
+            set({ status, user: null, message: null, totpChallenge: false })
+          })
+        }
+        set({ status, user: null, message: status === 'error' ? errorMessage(reason) : null, totpChallenge: false })
       })
       .finally(() => {
         initializationPromise = null
@@ -56,19 +62,34 @@ export const useAuthStore = create<AuthStore>((set) => ({
 
   login: async ({ username, password }) => {
     try {
-      await loginAdmin(username.trim(), password)
+      const result = await loginAdmin(username.trim(), password)
+      if (result.totp_required) {
+        set({ status: 'anonymous', user: null, message: null, totpChallenge: true })
+        return
+      }
       const user = await getAdminSession()
-      set({ status: 'authenticated', user, message: null })
+      set({ status: 'authenticated', user, message: null, totpChallenge: false })
     } catch (reason) {
-      set({ status: 'anonymous', user: null, message: null })
+      set({ status: 'anonymous', user: null, message: null, totpChallenge: false })
+      throw reason
+    }
+  },
+
+  verifyTotp: async (code) => {
+    try {
+      await verifyAdminLoginTotp(code)
+      const user = await getAdminSession()
+      set({ status: 'authenticated', user, message: null, totpChallenge: false })
+    } catch (reason) {
+      set({ status: 'anonymous', user: null, message: null, totpChallenge: true })
       throw reason
     }
   },
 
   logout: async () => {
     await logoutAdmin()
-    set({ status: 'anonymous', user: null, message: null })
+    set({ status: 'anonymous', user: null, message: null, totpChallenge: false })
   },
 
-  clearSession: () => set({ status: 'anonymous', user: null, message: null }),
+  clearSession: () => set({ status: 'anonymous', user: null, message: null, totpChallenge: false }),
 }))

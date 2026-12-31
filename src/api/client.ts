@@ -25,6 +25,7 @@ function isAuthEndpoint(path: string) {
   const pathname = new URL(resolveApiPath(path), window.location.origin).pathname
   return pathname === '/api/auth/csrf/' || [
     '/api/superadmin/auth/login/',
+    '/api/superadmin/auth/login/totp/',
     '/api/superadmin/auth/refresh/',
     '/api/superadmin/auth/logout/',
     '/api/superadmin/auth/session/bootstrap/',

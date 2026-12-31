@@ -15,7 +15,15 @@ export function getAdminSession() {
 }
 
 export function loginAdmin(username: string, password: string) {
-  return postJSON<{ message: string }>('/api/superadmin/auth/login/', { username, password })
+  return postJSON<{ message: string; totp_required?: boolean }>('/api/superadmin/auth/login/', { username, password })
+}
+
+export function verifyAdminLoginTotp(code: string) {
+  return postJSON<{ message: string }>('/api/superadmin/auth/login/totp/', { code })
+}
+
+export function getAdminLoginTotpStatus() {
+  return getJSON<{ pending: boolean }>('/api/superadmin/auth/login/totp/')
 }
 
 export function logoutAdmin() {

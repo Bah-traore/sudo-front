@@ -303,6 +303,7 @@
   color: #8794a6;
   font-size: 8px;
 }
+.admin-list-correction-source { margin-top: 5px; }
 
 .admin-list-actions {
   display: flex;
@@ -706,3 +707,5 @@
     grid-column: auto;
   }
 }
+.admin-list-source-filter{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 10px;border:1px solid #dbe5e2;border-radius:8px;color:#465a70;background:#fff;font-size:10px;font-weight:650}.admin-list-source-filter input{accent-color:#078a51}
+.admin-model-fanga-source{display:grid;gap:5px;margin:10px 0 14px;padding:9px 10px;border:1px solid #e1e9e4;border-radius:8px;background:#fbfdfc}.admin-model-fanga-source>span{color:#758398;font-size:9px;font-weight:700}

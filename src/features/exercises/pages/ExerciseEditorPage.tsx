@@ -5,6 +5,10 @@ import { useAppToast } from '../../../app/providers'
 import { PedagogicalEditor } from '../../editor/components/PedagogicalEditor'
 import { contentToText, createDocumentEnvelope, toEditorContent } from '../../editor/lib/editorDocument'
 import { useOfflineAutosave } from '../../editor/lib/useOfflineAutosave'
+import { FangaPublicationDialog } from '../../fanga-publication-dialog'
+import { FangaSource as FangaSourceBadge } from '../../fanga-source'
+import { getFangaSources } from '../../../api/fanga.api'
+import type { FangaSource } from '../../../api/fanga.api'
 import type {
   ExerciseChoice,
   ExerciseEditorData,
@@ -103,12 +107,14 @@ function questionNumber(path: number[]) {
 export function ExerciseEditorPage({ exerciseId, curriculumId }: ExerciseEditorPageProps) {
   const showToast = useAppToast()
   const [exercise, setExercise] = useState<ExerciseEditorData | null>(null)
+  const [fangaSources, setFangaSources] = useState<Record<string, FangaSource | null>>({})
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [dirty, setDirty] = useState(false)
   const [loadedKey, setLoadedKey] = useState('')
   const [recoveryDraft, setRecoveryDraft] = useState<ExerciseEditorData | null>(null)
+  const [fangaPublication, setFangaPublication] = useState(false)
   const recoveryKey = `${curriculumId}:${exerciseId}`
   const recoveryChecked = useRef('')
   const saveRemote = useCallback(async (value: ExerciseEditorData | null) => {
@@ -120,7 +126,7 @@ export function ExerciseEditorPage({ exerciseId, curriculumId }: ExerciseEditorP
     value: exercise,
     saveRemote,
     onRemoteSaved: markSaved,
-    enabled: Boolean(exercise && dirty && loadedKey === recoveryKey),
+    enabled: Boolean(exercise && !exercise.published && dirty && loadedKey === recoveryKey),
     debounceMs: 1400,
   })
 
@@ -147,6 +153,17 @@ export function ExerciseEditorPage({ exerciseId, curriculumId }: ExerciseEditorP
       current = false
     }
   }, [exerciseId, curriculumId])
+
+  useEffect(() => {
+    let active = true
+    if (!exercise) { setFangaSources({}); return () => { active = false } }
+    getFangaSources([
+      { type: 'exercice', id: exercise.id },
+      { type: 'correction_exercice', id: exercise.id },
+    ]).then((response) => { if (active) setFangaSources(response.sources) })
+      .catch(() => { if (active) setFangaSources({}) })
+    return () => { active = false }
+  }, [exercise?.id])
 
   useEffect(() => {
     if (!exercise || loadedKey !== recoveryKey || recoveryChecked.current === recoveryKey) return
@@ -210,14 +227,16 @@ export function ExerciseEditorPage({ exerciseId, curriculumId }: ExerciseEditorP
 
   async function handleSave() {
     if (!exercise || saving) return
+    const requestedPublication = exercise.published
     setSaving(true)
     setError('')
     try {
-      const response = await saveExercise(exercise, curriculumId)
+      const response = await saveExercise({ ...exercise, published: false }, curriculumId)
       setExercise(response.exercise)
       setDirty(false)
       void autosave.discardDraft()
-      showToast('Exercice et corrections enregistrés.')
+      if (requestedPublication) setFangaPublication(true)
+      else showToast('Exercice et corrections enregistrés.')
     } catch (reason) {
       const message = reason instanceof Error ? reason.message : 'L’enregistrement a échoué.'
       setError(message)
@@ -262,7 +281,20 @@ export function ExerciseEditorPage({ exerciseId, curriculumId }: ExerciseEditorP
         </div>
       </header>
 
+      <section className="exercise-fanga-source-panel" aria-label="Source Fanga"><div><span>Source de l’exercice</span><FangaSourceBadge source={fangaSources[`exercice:${exercise.id}`]} /></div><div><span>Source de la correction</span><FangaSourceBadge source={fangaSources[`correction_exercice:${exercise.id}`]} /></div></section>
+
       {error && <div className="exercise-editor-alert" role="alert">{error}</div>}
+      {fangaPublication && exercise && <FangaPublicationDialog
+        type="exercice"
+        id={exercise.id}
+        title={exercise.name}
+        onClose={() => setFangaPublication(false)}
+        onPublished={(message) => {
+          setFangaPublication(false)
+          setExercise((current) => current ? { ...current, published: true } : current)
+          showToast(message)
+        }}
+      />}
 
       {recoveryDraft && (
         <aside className="exercise-recovery-banner" role="status">

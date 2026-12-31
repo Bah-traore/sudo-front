@@ -36,6 +36,10 @@ export interface VideoChapterChoice {
   domaine_nom: string
   matiere_id: number
   matiere_nom: string
+  matiere_publie: boolean
+  domaine_publie: boolean
+  chapitre_publie: boolean
+  hierarchie_publiee: boolean
 }
 
 export interface VideoTargetChoice {
@@ -83,7 +87,7 @@ export interface UpdateVideoValues {
 
 const VIDEO_URL = '/api/superadmin/videos/'
 
-function queryString(values: Record<string, string | number | undefined>) {
+function queryString(values: Record<string, string | number | boolean | undefined>) {
   const params = new URLSearchParams()
   for (const [key, value] of Object.entries(values)) {
     if (value !== undefined && String(value).trim()) params.set(key, String(value))
@@ -98,6 +102,7 @@ export function getVideos(values: {
   chapitre_id?: number | ''
   page?: number
   page_size?: number
+  sans_source?: boolean
 } = {}) {
   return getJSON<VideoListPayload>(VIDEO_URL + queryString({
     ...values,

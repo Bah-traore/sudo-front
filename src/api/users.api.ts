@@ -12,6 +12,7 @@ export interface PlatformUser {
   is_active: boolean
   date_joined: string
   last_login: string | null
+  totp: { state: 'DISABLED' | 'PENDING' | 'ACTIVE'; enabled: boolean; verified: boolean; confirmed_at: string | null } | null
 }
 
 export interface PlatformUsersPage {
@@ -57,4 +58,8 @@ export function updatePlatformUser(userId: number, payload: PlatformUserWrite) {
 
 export function setPlatformUserActive(userId: number, isActive: boolean) {
   return patchJSON<PlatformUser>(USERS_URL + userId + '/activation/', { is_active: isActive })
+}
+
+export function resetPlatformUserTotp(userId: number) {
+  return patchJSON<PlatformUser>(USERS_URL + userId + '/totp/', { action: 'reset' })
 }

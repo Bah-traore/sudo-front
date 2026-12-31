@@ -133,11 +133,18 @@
 
 .video-overlay { position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; overflow-y: auto; padding: 22px; background: rgba(17, 28, 43, .48); }
 .video-dialog { position: relative; width: min(680px, 100%); max-height: min(92vh, 980px); overflow-y: auto; padding: 26px; border: 1px solid #dbe4e9; border-radius: 15px; background: #fff; box-shadow: 0 24px 80px rgba(15, 31, 48, .22); }
-.video-create-dialog { width: min(820px, 100%); }
+.video-create-dialog { display: flex; width: min(820px, 100%); height: min(92vh, 980px); flex-direction: column; overflow: hidden; }
+.video-create-dialog > .video-eyebrow,
+.video-create-dialog > h2,
+.video-create-dialog > .video-dialog-intro { flex: 0 0 auto; }
+.video-create-dialog .video-form { min-height: 0; flex: 1 1 auto; overflow-y: auto; padding-right: 8px; margin-right: -8px; }
+.video-create-dialog .video-form-actions { bottom: 0; margin-right: -26px; margin-left: -26px; margin-bottom: -26px; padding-right: 26px; padding-left: 26px; }
 .video-dialog-close { position: absolute; top: 12px; right: 14px; display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid #dce5e2; border-radius: 50%; color: #657386; background: #fff; cursor: pointer; font-size: 22px; }
 .video-dialog h2 { margin: 9px 38px 5px 0; color: #172437; font-size: 22px; letter-spacing: -.45px; }
 .video-dialog > p,
 .video-dialog-intro { margin: 0 0 18px; color: #718097; font-size: 11px; line-height: 1.55; }
+.video-fanga-source { display: grid; gap: 4px; margin: 0 0 14px; }
+.video-fanga-source > span { color: #718097; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
 .video-assistant-steps { display: flex; flex-wrap: wrap; gap: 7px; margin: 14px 0 18px; }
 .video-assistant-steps span { padding: 7px 9px; border-radius: 999px; color: #718097; background: #f1f4f6; font-size: 9px; font-weight: 650; }
 .video-assistant-steps .is-current { color: #087547; background: #eaf8ef; }
@@ -207,7 +214,9 @@
   .video-dialog { padding: 21px 16px; }
   .video-form-section { grid-template-columns: 28px 1fr; gap: 8px; }
   .video-form-actions { bottom: -21px; margin-inline: -16px; padding-inline: 16px; }
+  .video-create-dialog .video-form-actions { bottom: 0; margin-inline: -16px; padding-inline: 16px; }
   .video-detail-grid { grid-template-columns: 1fr; }
   .video-link-actions { align-items: stretch; }
   .video-pagination { flex-wrap: wrap; justify-content: center; }
 }
+.video-source-filter{display:inline-flex!important;grid-auto-flow:column;align-items:center;gap:7px!important;color:#465a70!important;font-size:10px!important;font-weight:650!important}.video-source-filter input{accent-color:#078a51}

@@ -230,6 +230,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <a className={'nav-sub-link' + (parsedRoute.assetTool === 'suivi' ? ' nav-sub-link-active' : '')} href="#/apprentissage/ressources/suivi">Suivi de l’activité</a>
                 <a className={'nav-sub-link' + (parsedRoute.assetTool === 'premium' ? ' nav-sub-link-active' : '')} href="#/apprentissage/ressources/premium">Offres Premium</a>
                 <a className={'nav-sub-link' + (parsedRoute.assetTool === 'contributeurs' ? ' nav-sub-link-active' : '')} href="#/apprentissage/ressources/contributeurs">Contributeurs pédagogiques</a>
+                <a className={'nav-sub-link' + (parsedRoute.assetTool === 'filieres' ? ' nav-sub-link-active' : '')} href="#/apprentissage/ressources/filieres">Filières Fanga</a>
               </div>
           </details>
           {session?.role === 'superadmin' && (

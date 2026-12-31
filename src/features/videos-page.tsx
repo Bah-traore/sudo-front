@@ -27,7 +27,11 @@ import type {
   VideoTargetChoice,
   VideoTargetType,
 } from '../api/videos.api'
+import { getFangaSources } from '../api/fanga.api'
+import type { FangaSource } from '../api/fanga.api'
 import './videos-page.css'
+import { FangaPublicationDialog } from './fanga-publication-dialog'
+import { FangaSource as FangaSourceBadge } from './fanga-source'
 
 const PAGE_SIZE = 25
 const UPLOAD_LIMIT = 50 * 1024 * 1024
@@ -79,7 +83,7 @@ function formatDuration(seconds: number) {
     : `${minutes}:${String(remainder).padStart(2, '0')}`
 }
 
-function createVideoSchema() {
+function createVideoSchema(hasExistingFile = false) {
   return z.object({
     title: z.string().trim().min(1, 'Le titre est obligatoire.').max(180, 'Le titre ne peut pas dépasser 180 caractères.'),
     description: z.string(),
@@ -97,7 +101,7 @@ function createVideoSchema() {
     end: z.string(),
   }).superRefine((value, context) => {
     if (value.sourceKind === 'file') {
-      if (!value.file) context.addIssue({ code: 'custom', path: ['file'], message: 'Sélectionnez un fichier vidéo.' })
+      if (!value.file && !hasExistingFile) context.addIssue({ code: 'custom', path: ['file'], message: 'Sélectionnez un fichier vidéo.' })
       if (value.file && value.file.size > UPLOAD_LIMIT) context.addIssue({ code: 'custom', path: ['file'], message: 'Le fichier ne peut pas dépasser 50 Mo.' })
       if (value.file && !/\.(mp4|webm)$/i.test(value.file.name)) context.addIssue({ code: 'custom', path: ['file'], message: 'Choisissez un fichier MP4 ou WEBM.' })
     } else if (!/^https:\/\//i.test(value.sourceUrl.trim())) {
@@ -130,12 +134,14 @@ function createVideoSchema() {
 export function VideosPage() {
   const toast = useAppToast()
   const [rows, setRows] = useState<VideoRow[]>([])
+  const [fangaSources, setFangaSources] = useState<Record<string, FangaSource | null>>({})
   const [chapters, setChapters] = useState<VideoChapterChoice[]>([])
   const [count, setCount] = useState(0)
   const [page, setPage] = useState(1)
   const [query, setQuery] = useState('')
   const [queryInput, setQueryInput] = useState('')
   const [status, setStatus] = useState<VideoStatus | ''>('')
+  const [sansSource, setSansSource] = useState(false)
   const [matterId, setMatterId] = useState<number | ''>('')
   const [chapterId, setChapterId] = useState<number | ''>('')
   const [loading, setLoading] = useState(true)
@@ -154,6 +160,9 @@ export function VideosPage() {
   const [legacyLoading, setLegacyLoading] = useState(true)
   const [legacyError, setLegacyError] = useState('')
   const [legacyBusyId, setLegacyBusyId] = useState<number | null>(null)
+  const [legacyFangaSources, setLegacyFangaSources] = useState<Record<string, FangaSource | null>>({})
+  const [fangaTarget, setFangaTarget] = useState<VideoRow | null>(null)
+  const [legacyFangaTarget, setLegacyFangaTarget] = useState<AdminListRow | null>(null)
 
   function markListsPending() {
     setLoading(true)
@@ -174,7 +183,7 @@ export function VideosPage() {
 
   useEffect(() => {
     let active = true
-    getVideos({ q: query, statut: status, matiere_id: matterId, chapitre_id: chapterId, page, page_size: PAGE_SIZE })
+    getVideos({ q: query, statut: status, matiere_id: matterId, chapitre_id: chapterId, page, page_size: PAGE_SIZE, sans_source: sansSource })
       .then((response) => {
         if (!active) return
         setRows(response.results)
@@ -185,12 +194,30 @@ export function VideosPage() {
         if (active) setLoading(false)
       })
     return () => { active = false }
-  }, [query, status, matterId, chapterId, page, refreshKey])
+  }, [query, status, matterId, chapterId, page, sansSource, refreshKey])
+
+  useEffect(() => {
+    let active = true
+    if (!rows.length) { setFangaSources({}); return () => { active = false } }
+    getFangaSources(rows.map((video) => ({ type: 'video', id: video.id })))
+      .then((response) => { if (active) setFangaSources(response.sources) })
+      .catch(() => { if (active) setFangaSources({}) })
+    return () => { active = false }
+  }, [rows])
+
+  useEffect(() => {
+    let active = true
+    if (!legacyRows.length) { setLegacyFangaSources({}); return () => { active = false } }
+    getFangaSources(legacyRows.map((row) => ({ type: 'video_legacy', id: row.id })))
+      .then((response) => { if (active) setLegacyFangaSources(response.sources) })
+      .catch(() => { if (active) setLegacyFangaSources({}) })
+    return () => { active = false }
+  }, [legacyRows])
 
   useEffect(() => {
     let active = true
     const legacyStatus = status === 'PUBLIE' ? 'published' : status === 'BROUILLON' ? 'draft' : status === 'ARCHIVE' ? 'archived' : ''
-    getAdminContentList('videos', { q: query, status: legacyStatus, page: String(legacyPage) })
+    getAdminContentList('videos', { q: query, status: legacyStatus, page: String(legacyPage), sans_source: sansSource })
       .then((response: ContentListPayload) => {
         if (!active) return
         setLegacyRows(response.rows)
@@ -203,7 +230,7 @@ export function VideosPage() {
       })
       .finally(() => { if (active) setLegacyLoading(false) })
     return () => { active = false }
-  }, [query, status, legacyPage, refreshKey])
+  }, [query, status, legacyPage, sansSource, refreshKey])
 
   const matters = useMemo(() => {
     const distinct = new Map<number, string>()
@@ -238,11 +265,14 @@ export function VideosPage() {
   }
 
   async function changeStatus(video: VideoRow) {
+    if (video.statut === 'BROUILLON') {
+      setFangaTarget(video)
+      return
+    }
     setBusyId(video.id)
     try {
-      const nextStatus: VideoStatus = video.statut === 'BROUILLON' ? 'PUBLIE' : 'BROUILLON'
-      await setVideoStatus(video.id, nextStatus)
-      toast(nextStatus === 'PUBLIE' ? 'La vidéo est publiée.' : 'La vidéo est repassée en brouillon.')
+      await setVideoStatus(video.id, 'BROUILLON')
+      toast('La vidéo est repassée en brouillon.')
       markListsPending()
       setRefreshKey((value) => value + 1)
     } catch (reason) {
@@ -253,6 +283,10 @@ export function VideosPage() {
   }
 
   async function changeLegacyStatus(row: AdminListRow) {
+    if (row.state_value === 'BROUILLON') {
+      setLegacyFangaTarget(row)
+      return
+    }
     setLegacyBusyId(row.id)
     try {
       const next = row.state_value === 'BROUILLON' ? 'published' : 'draft'
@@ -297,6 +331,7 @@ export function VideosPage() {
         <label><span className="video-sr-only">Matière</span><select value={matterId} onChange={(event) => { markListsPending(); setMatterId(event.target.value ? Number(event.target.value) : ''); setChapterId(''); setPage(1); setLegacyPage(1) }}><option value="">Toutes les matières</option>{matters.map((item) => <option key={item.id} value={item.id}>{item.nom}</option>)}</select></label>
         <label><span className="video-sr-only">Chapitre</span><select value={chapterId} onChange={(event) => { markListsPending(); setChapterId(event.target.value ? Number(event.target.value) : ''); setPage(1); setLegacyPage(1) }}><option value="">Tous les chapitres</option>{filteredChapters.map((item) => <option key={item.id} value={item.id}>{item.nom} · {item.domaine_nom}</option>)}</select></label>
         <label><span className="video-sr-only">Statut</span><select value={status} onChange={(event) => { markListsPending(); setStatus(event.target.value as VideoStatus | ''); setPage(1); setLegacyPage(1) }}><option value="">Tous les statuts</option><option value="PUBLIE">Publiées</option><option value="BROUILLON">Brouillons</option><option value="ARCHIVE">Archivées</option></select></label>
+        <label className="video-source-filter"><input type="checkbox" checked={sansSource} onChange={(event) => { markListsPending(); setSansSource(event.target.checked); setPage(1); setLegacyPage(1) }} /><span>Sans source</span></label>
         <button className="video-button is-secondary" type="submit"><span aria-hidden="true">⌕</span> Rechercher</button>
       </form>
 
@@ -304,13 +339,15 @@ export function VideosPage() {
       {loading && <div className="video-loading" role="status">Chargement des vidéos…</div>}
       {!loading && !error && <div className="video-table-scroll"><table className="video-table"><thead><tr><th>Titre</th><th>Chapitre</th><th>Liens</th><th>Durée</th><th>Statut</th><th>Actions</th></tr></thead><tbody>
         {rows.map((video) => <tr key={video.id}>
-          <td><strong>{video.titre}</strong><small>{video.description || (video.source_url ? 'Lien HTTPS' : 'Fichier téléversé')}</small></td>
+          <td><strong>{video.titre}</strong><small>{video.description || (video.source_url ? 'Lien HTTPS' : 'Fichier téléversé')}</small><FangaSourceBadge compact source={fangaSources[`video:${video.id}`]} /></td>
           <td>{chapters.find((item) => item.id === video.chapitre)?.matiere_nom || 'Matière'} · {video.chapitre_nom}</td>
           <td>{video.nombre_liens ? <>{video.nombre_liens} · {video.types_liens.map((type) => TARGET_LABELS[type] || type).join(', ')}</> : 'Aucun lien'}</td>
           <td>{formatDuration(video.duree_s)}</td>
           <td><span className={`video-status ${video.statut.toLowerCase()}`}>{STATUS_LABELS[video.statut]}</span></td>
           <td><div className="video-row-actions">
             <button className="video-button is-secondary" type="button" onClick={() => void openDetails(video)}>Détails</button>
+            <button className="video-button is-secondary" type="button" onClick={() => setEditingVideo(video)}>Modifier</button>
+            {video.statut === 'PUBLIE' && <button className="video-button is-secondary" type="button" onClick={() => setFangaTarget(video)}>Auteurs</button>}
             <button className={`video-button ${video.statut === 'BROUILLON' ? 'is-success' : 'is-warning'}`} type="button" disabled={busyId === video.id} onClick={() => void changeStatus(video)}>
               {busyId === video.id ? 'Mise à jour…' : video.statut === 'BROUILLON' ? 'Publier' : video.statut === 'ARCHIVE' ? 'Restaurer en brouillon' : 'Repasser en brouillon'}
             </button>
@@ -335,11 +372,11 @@ export function VideosPage() {
       {legacyLoading && <div className="video-loading" role="status">Chargement des anciennes ressources…</div>}
       {!legacyLoading && !legacyError && <div className="video-table-scroll"><table className="video-table"><thead><tr><th>Titre</th><th>Rattachement actuel</th><th>Type</th><th>Statut</th><th>Actions</th></tr></thead><tbody>
         {legacyRows.map((row) => <tr key={row.id}>
-          <td><strong>{row.title}</strong><small>{row.detail || 'Ressource vidéo historique'}</small></td>
+          <td><strong>{row.title}</strong><small>{row.detail || 'Ressource vidéo historique'}</small><FangaSourceBadge compact source={legacyFangaSources[`video_legacy:${row.id}`]} /></td>
           <td>{row.context || 'Aucun contenu rattaché'}</td>
           <td>Ressource héritée</td>
           <td><span className={`video-status ${row.state_value.toLowerCase()}`}>{row.state}</span></td>
-          <td><div className="video-row-actions"><button className={`video-button ${row.state_value === 'BROUILLON' ? 'is-success' : 'is-warning'}`} type="button" disabled={legacyBusyId === row.id || !row.status_api_url} onClick={() => void changeLegacyStatus(row)}>
+          <td><div className="video-row-actions">{row.state_value === 'PUBLIE' && <button className="video-button is-secondary" type="button" onClick={() => setLegacyFangaTarget(row)}>Auteurs</button>}<button className={`video-button ${row.state_value === 'BROUILLON' ? 'is-success' : 'is-warning'}`} type="button" disabled={legacyBusyId === row.id || !row.status_api_url} onClick={() => void changeLegacyStatus(row)}>
             {legacyBusyId === row.id ? 'Mise à jour…' : row.state_value === 'BROUILLON' ? 'Publier' : row.state_value === 'ARCHIVE' ? 'Restaurer en brouillon' : 'Repasser en brouillon'}
           </button></div></td>
         </tr>)}
@@ -353,14 +390,17 @@ export function VideosPage() {
       </nav>}
     </section>
 
-    {formMode && <VideoCreateDialog
-      mode={formMode}
+    {(formMode || editingVideo) && <VideoCreateDialog
+      mode={editingVideo ? 'edit' : formMode!}
+      video={editingVideo ?? undefined}
+      fangaSource={editingVideo ? fangaSources[`video:${editingVideo.id}`] ?? null : undefined}
       chapters={chapters}
-      onClose={() => setFormMode(null)}
-      onCreated={(message, kind) => { setFormMode(null); toast(message, kind); markListsPending(); setPage(1); setLegacyPage(1); setRefreshKey((value) => value + 1) }}
+      onClose={() => { setFormMode(null); setEditingVideo(null) }}
+      onCreated={(message, kind) => { setFormMode(null); setEditingVideo(null); toast(message, kind); markListsPending(); setPage(1); setLegacyPage(1); setRefreshKey((value) => value + 1) }}
     />}
     {detailsVideo && <VideoDetailsDialog
       video={detailsVideo}
+      fangaSource={fangaSources[`video:${detailsVideo.id}`]}
       links={detailLinks}
       loading={detailsLoading}
       chapter={chapters.find((item) => item.id === detailsVideo.chapitre)}
@@ -368,50 +408,55 @@ export function VideosPage() {
       onEdit={() => { setEditingVideo(detailsVideo); setDetailsVideo(null) }}
       onLinksChanged={() => void openDetails(detailsVideo)}
     />}
-    {editingVideo && <VideoEditDialog
-      video={editingVideo}
-      chapters={chapters}
-      onClose={() => setEditingVideo(null)}
-      onSaved={(message, kind) => {
-        setEditingVideo(null)
-        toast(message, kind)
-        markListsPending()
-        setRefreshKey((value) => value + 1)
-      }}
-    />}
+    {fangaTarget && <FangaPublicationDialog type="video" id={fangaTarget.id} title={fangaTarget.titre} onClose={() => setFangaTarget(null)} onPublished={(message) => { setFangaTarget(null); toast(message); markListsPending(); setRefreshKey((value) => value + 1) }} />}
+    {legacyFangaTarget && <FangaPublicationDialog type="video_legacy" id={legacyFangaTarget.id} title={legacyFangaTarget.title} onClose={() => setLegacyFangaTarget(null)} onPublished={(message) => { setLegacyFangaTarget(null); toast(message); markListsPending(); setRefreshKey((value) => value + 1) }} />}
   </main>
 }
 
 function VideoCreateDialog({
-  mode, chapters, onClose, onCreated,
+  mode, video, chapters, fangaSource, onClose, onCreated,
 }: {
-  mode: 'new' | 'assistant'
+  mode: 'new' | 'assistant' | 'edit'
+  video?: VideoRow
   chapters: VideoChapterChoice[]
+  fangaSource?: FangaSource | null
   onClose: () => void
   onCreated: (message: string, kind?: 'success' | 'error') => void
 }) {
-  const [form, setForm] = useState<FormValues>(emptyForm)
+  const [form, setForm] = useState<FormValues>(() => video ? {
+    ...emptyForm,
+    title: video.titre,
+    description: video.description || '',
+    sourceKind: video.source_url ? 'url' : 'file',
+    sourceUrl: video.source_url || '',
+    duration: formatDuration(video.duree_s),
+    chapterId: String(video.chapitre),
+    status: video.statut,
+  } : emptyForm)
   const [targets, setTargets] = useState<VideoTargetChoice[]>([])
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
   const [targetLoading, setTargetLoading] = useState(false)
-  const [previewUrl, setPreviewUrl] = useState('')
+  const [previewUrl, setPreviewUrl] = useState(video?.source_url || video?.fichier_url || '')
   const [fileDuration, setFileDuration] = useState<number | null>(null)
   const previewObjectUrl = useRef('')
 
+  const availableChapters = useMemo(() => chapters.filter((chapter) => chapter.hierarchie_publiee), [chapters])
   const matters = useMemo(() => {
     const unique = new Map<number, string>()
-    chapters.forEach((chapter) => unique.set(chapter.matiere_id, chapter.matiere_nom))
+    availableChapters.forEach((chapter) => unique.set(chapter.matiere_id, chapter.matiere_nom))
     return [...unique.entries()].map(([id, nom]) => ({ id, nom })).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
-  }, [chapters])
+  }, [availableChapters])
   const selectedChapter = chapters.find((item) => String(item.id) === form.chapterId)
   const domains = useMemo(() => {
     const unique = new Map<number, string>()
-    chapters.filter((item) => !selectedChapter || item.matiere_id === selectedChapter.matiere_id)
+    availableChapters.filter((item) => !selectedChapter || item.matiere_id === selectedChapter.matiere_id)
       .forEach((item) => unique.set(item.domaine_id, item.domaine_nom))
     return [...unique.entries()].map(([id, nom]) => ({ id, nom })).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
-  }, [chapters, selectedChapter])
-  const targetChoices = targets.filter((item) => item.target_type === form.targetType)
+  }, [availableChapters, selectedChapter])
+  const targetChoices = targets
+    .filter((item) => item.target_type === form.targetType)
+    .filter((item) => form.status !== 'PUBLIE' || item.status === 'published')
   const selectedTarget = targetChoices.find((item) => targetKey(item) === form.targetKey)
 
   useEffect(() => {
@@ -439,14 +484,14 @@ function VideoCreateDialog({
   }
 
   function selectMatter(value: string) {
-    const firstChapter = chapters.find((item) => item.matiere_id === Number(value))
+    const firstChapter = availableChapters.find((item) => item.matiere_id === Number(value))
     setForm((current) => ({ ...current, chapterId: firstChapter ? String(firstChapter.id) : '', targetKey: '' }))
     setTargets([])
     setTargetLoading(false)
   }
 
   function selectDomain(value: string) {
-    const match = chapters.find((item) => item.domaine_id === Number(value))
+    const match = availableChapters.find((item) => item.domaine_id === Number(value))
     setForm((current) => ({ ...current, chapterId: match ? String(match.id) : '', targetKey: '' }))
     setTargets([])
     setTargetLoading(false)
@@ -468,7 +513,7 @@ function VideoCreateDialog({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const result = createVideoSchema().safeParse(form)
+    const result = createVideoSchema(Boolean(video?.fichier_url)).safeParse(form)
     if (!result.success) {
       const nextErrors: Record<string, string> = {}
       result.error.issues.forEach((issue) => {
@@ -476,6 +521,15 @@ function VideoCreateDialog({
         if (!nextErrors[field]) nextErrors[field] = issue.message
       })
       setFieldErrors(nextErrors)
+      return
+    }
+
+    if (form.status === 'PUBLIE' && (!video || video.nombre_liens === 0) &&
+        (!form.linkEnabled || !selectedTarget || selectedTarget.status !== 'published')) {
+      setFieldErrors((current) => ({
+        ...current,
+        targetKey: 'Sélectionnez un rattachement pédagogique publié avant de publier la vidéo.',
+      }))
       return
     }
 
@@ -488,12 +542,30 @@ function VideoCreateDialog({
     }
     setSubmitting(true)
     try {
-      const video = await createVideo(values)
+      let savedVideo: VideoRow
+      const statusBeforeLink: VideoStatus = values.statut === 'PUBLIE'
+        ? (video?.statut === 'PUBLIE' ? 'PUBLIE' : 'BROUILLON')
+        : values.statut
+      if (video) {
+        const updates: UpdateVideoValues = {
+          titre: values.titre,
+          description: values.description,
+          chapitre: values.chapitre,
+          duree_s: values.duree_s,
+          statut: statusBeforeLink,
+          source_url: values.source_url,
+        }
+        if (values.fichier) updates.fichier = values.fichier
+        else if (form.sourceKind === 'url' && video.fichier_url) updates.supprimer_fichier = true
+        savedVideo = await updateVideo(video.id, updates)
+      } else {
+        savedVideo = await createVideo({ ...values, statut: statusBeforeLink })
+      }
       if (form.linkEnabled && selectedTarget) {
         const start = parseTime(form.start)
         const end = parseTime(form.end)
         try {
-          await createVideoLink(video.id, {
+          await createVideoLink(savedVideo.id, {
             target_type: selectedTarget.target_type,
             target_id: selectedTarget.target_id,
             document_owner_type: selectedTarget.document_owner_type,
@@ -503,13 +575,16 @@ function VideoCreateDialog({
           })
         } catch (reason) {
           const message = reason instanceof Error ? reason.message : 'Le lien au contenu n’a pas pu être créé.'
-          onCreated(`La vidéo est créée, mais son lien au contenu reste à ajouter. ${message}`, 'error')
+          onCreated(`La vidéo est ${video ? 'mise à jour' : 'créée'}, mais son lien au contenu reste à ajouter. ${message}`, 'error')
           return
         }
       }
-      onCreated('La vidéo a été créée.')
+      if (values.statut === 'PUBLIE' && savedVideo.statut !== 'PUBLIE') {
+        savedVideo = await setVideoStatus(savedVideo.id, 'PUBLIE')
+      }
+      onCreated(video ? 'La vidéo a été mise à jour.' : 'La vidéo a été créée.')
     } catch (reason) {
-      onCreated(reason instanceof Error ? reason.message : 'La vidéo n’a pas pu être créée.', 'error')
+      onCreated(reason instanceof Error ? reason.message : video ? 'La vidéo n’a pas pu être mise à jour.' : 'La vidéo n’a pas pu être créée.', 'error')
     } finally {
       setSubmitting(false)
     }
@@ -518,9 +593,10 @@ function VideoCreateDialog({
   return <div className="video-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
     <section className="video-dialog video-create-dialog" role="dialog" aria-modal="true" aria-labelledby="video-create-title">
       <button className="video-dialog-close" type="button" onClick={onClose} aria-label="Fermer">×</button>
-      <span className="video-eyebrow">{mode === 'assistant' ? 'ASSISTANT DE CRÉATION' : 'NOUVEAU CONTENU'}</span>
-      <h2 id="video-create-title">{mode === 'assistant' ? 'Créer une vidéo pas à pas' : 'Nouvelle vidéo'}</h2>
+      <span className="video-eyebrow">{mode === 'assistant' ? 'ASSISTANT DE CRÉATION' : mode === 'edit' ? 'MODIFIER LE CONTENU' : 'NOUVEAU CONTENU'}</span>
+      <h2 id="video-create-title">{mode === 'assistant' ? 'Créer une vidéo pas à pas' : mode === 'edit' ? 'Modifier la vidéo' : 'Nouvelle vidéo'}</h2>
       <p className="video-dialog-intro">Renseignez la vidéo, son chapitre source, puis son statut de publication.</p>
+      {video && <div className="video-fanga-source"><span>Source Fanga</span><FangaSourceBadge source={fangaSource} /></div>}
       {mode === 'assistant' && <div className="video-assistant-steps"><span className="is-current">01 · Vidéo</span><span className="is-current">02 · Chapitre</span><span>03 · Lien et statut</span></div>}
 
       <form className="video-form" onSubmit={(event) => void submit(event)} noValidate>
@@ -530,7 +606,7 @@ function VideoCreateDialog({
           {fieldErrors.title && <small className="video-field-error">{fieldErrors.title}</small>}
           <label>Description<textarea rows={3} value={form.description} onChange={(event) => update('description', event.target.value)} placeholder="Présentez le contenu de la vidéo." /></label>
           <fieldset className="video-source-choice"><legend>Source</legend><label><input type="radio" checked={form.sourceKind === 'file'} onChange={() => { clearFilePreview(); setPreviewUrl(''); setFileDuration(null); setForm((current) => ({ ...current, sourceKind: 'file', sourceUrl: '' })) }} /> Fichier téléversé</label><label><input type="radio" checked={form.sourceKind === 'url'} onChange={() => { clearFilePreview(); setPreviewUrl(/^https:\/\//i.test(form.sourceUrl) ? form.sourceUrl : ''); setFileDuration(null); setForm((current) => ({ ...current, sourceKind: 'url', file: null })) }} /> Adresse HTTPS</label></fieldset>
-          {form.sourceKind === 'file' ? <label>Fichier vidéo · MP4 ou WEBM, 50 Mo maximum<input type="file" accept="video/mp4,video/webm,.mp4,.webm" onChange={(event) => chooseFile(event.target.files?.[0])} />{form.file && <small>{form.file.name} · {(form.file.size / (1024 * 1024)).toFixed(1)} Mo</small>}</label> : <label>Adresse HTTPS<input type="url" value={form.sourceUrl} onChange={(event) => { update('sourceUrl', event.target.value); setPreviewUrl(/^https:\/\//i.test(event.target.value) ? event.target.value : '') }} placeholder="https://…" /></label>}
+          {form.sourceKind === 'file' ? <label>Fichier vidéo · MP4 ou WEBM, 50 Mo maximum<input type="file" accept="video/mp4,video/webm,.mp4,.webm" onChange={(event) => chooseFile(event.target.files?.[0])} />{form.file && <small>{form.file.name} · {(form.file.size / (1024 * 1024)).toFixed(1)} Mo</small>}{!form.file && video?.fichier_url && <small>Le fichier actuel sera conservé si vous n’en choisissez pas un autre.</small>}</label> : <label>Adresse HTTPS<input type="url" value={form.sourceUrl} onChange={(event) => { update('sourceUrl', event.target.value); setPreviewUrl(/^https:\/\//i.test(event.target.value) ? event.target.value : '') }} placeholder="https://…" /></label>}
           {fieldErrors.file && <small className="video-field-error">{fieldErrors.file}</small>}{fieldErrors.sourceUrl && <small className="video-field-error">{fieldErrors.sourceUrl}</small>}
           <label>Durée · mm:ss<input value={form.duration} onChange={(event) => update('duration', event.target.value)} placeholder="08:20" inputMode="numeric" aria-describedby="video-duration-help" /></label>
           <small id="video-duration-help" className="video-field-hint">Durée saisie manuellement ou lue depuis le fichier sélectionné. Une adresse vidéo n’est pas consultée pour la déterminer.</small>
@@ -540,15 +616,16 @@ function VideoCreateDialog({
         <div className="video-form-section"><span className="video-form-index">02</span><div className="video-form-body">
           <h3>Chapitre source</h3>
           <p>Le chapitre est le rattachement canonique de la vidéo.</p>
-          <label>Matière<select value={selectedChapter?.matiere_id ?? ''} onChange={(event) => selectMatter(event.target.value)}><option value="">Choisir une matière</option>{matters.map((item) => <option key={item.id} value={item.id}>{item.nom}</option>)}</select></label>
-          <label>Domaine<select disabled={!selectedChapter} value={selectedChapter?.domaine_id ?? ''} onChange={(event) => selectDomain(event.target.value)}><option value="">Choisir un domaine</option>{domains.map((item) => <option key={item.id} value={item.id}>{item.nom}</option>)}</select></label>
-          <label>Chapitre<select value={form.chapterId} onChange={(event) => { update('chapterId', event.target.value); update('targetKey', ''); setTargets([]); setTargetLoading(false) }}><option value="">Choisir un chapitre</option>{chapters.filter((item) => !selectedChapter || item.matiere_id === selectedChapter.matiere_id).filter((item) => !selectedChapter || item.domaine_id === selectedChapter.domaine_id).map((item) => <option key={item.id} value={item.id}>{item.nom}</option>)}</select></label>
+          <label>Matière<select disabled={Boolean(video?.nombre_liens)} value={selectedChapter?.matiere_id ?? ''} onChange={(event) => selectMatter(event.target.value)}><option value="">Choisir une matière</option>{selectedChapter && !matters.some((item) => item.id === selectedChapter.matiere_id) && <option value={selectedChapter.matiere_id} disabled>{selectedChapter.matiere_nom} · {selectedChapter.matiere_publie ? 'aucun chapitre publié' : 'non publiée'} (actuelle)</option>}{matters.map((item) => <option key={item.id} value={item.id}>{item.nom}</option>)}</select></label>
+          <label>Domaine<select disabled={!selectedChapter || Boolean(video?.nombre_liens)} value={selectedChapter?.domaine_id ?? ''} onChange={(event) => selectDomain(event.target.value)}><option value="">Choisir un domaine</option>{selectedChapter && !domains.some((item) => item.id === selectedChapter.domaine_id) && <option value={selectedChapter.domaine_id} disabled>{selectedChapter.domaine_nom} · {selectedChapter.domaine_publie ? 'aucun chapitre publié' : 'non publié'} (actuel)</option>}{domains.map((item) => <option key={item.id} value={item.id}>{item.nom}</option>)}</select></label>
+          <label>Chapitre<select disabled={Boolean(video?.nombre_liens)} value={form.chapterId} onChange={(event) => { update('chapterId', event.target.value); update('targetKey', ''); setTargets([]); setTargetLoading(false) }}><option value="">Choisir un chapitre</option>{selectedChapter && !selectedChapter.hierarchie_publiee && <option value={selectedChapter.id} disabled>{selectedChapter.nom} · {selectedChapter.chapitre_publie ? 'hiérarchie non publiée' : 'non publié'} (actuel)</option>}{availableChapters.filter((item) => !selectedChapter || item.matiere_id === selectedChapter.matiere_id).filter((item) => !selectedChapter || item.domaine_id === selectedChapter.domaine_id).map((item) => <option key={item.id} value={item.id}>{item.nom}</option>)}</select>{selectedChapter && !selectedChapter.hierarchie_publiee && <small>Le rattachement actuel n’est pas entièrement publié. Choisissez un chapitre publié pour le remplacer.</small>}{Boolean(video?.nombre_liens) && <small>Le chapitre ne peut pas changer tant que des contenus sont associés.</small>}</label>
           {fieldErrors.chapterId && <small className="video-field-error">{fieldErrors.chapterId}</small>}
         </div></div>
 
         <div className="video-form-section"><span className="video-form-index">03</span><div className="video-form-body">
-          <h3>Lier à du contenu <span className="video-optional">Facultatif</span></h3>
+          <h3>Lier à du contenu <span className="video-optional">{form.status === 'PUBLIE' ? 'Obligatoire pour publier' : 'Facultatif en brouillon'}</span></h3>
           <label className="video-check"><input type="checkbox" checked={form.linkEnabled} onChange={(event) => { update('linkEnabled', event.target.checked); if (!event.target.checked) { setTargets([]); setTargetLoading(false) } }} /> Associer à une leçon, un bloc, un exercice, un quiz ou un sujet</label>
+          {fieldErrors.targetKey && !form.linkEnabled && <small className="video-field-error">{fieldErrors.targetKey}</small>}
           {form.linkEnabled && <div className="video-link-fields">
             <label>Type de contenu<select value={form.targetType} onChange={(event) => setForm((current) => ({ ...current, targetType: event.target.value as VideoTargetType, targetKey: '' }))}>{Object.entries(TARGET_LABELS).map(([type, label]) => <option value={type} key={type}>{label}</option>)}</select></label>
             <label>Rechercher un contenu<input value={form.targetSearch} onChange={(event) => { update('targetSearch', event.target.value); setTargets([]); setTargetLoading(Boolean(form.chapterId)) }} placeholder="Saisir un titre…" /></label>
@@ -574,16 +651,17 @@ function VideoCreateDialog({
           </div>
         </div></div>
 
-        <div className="video-form-actions"><button className="video-button is-secondary" type="button" onClick={onClose}>Annuler</button><button className="video-button is-primary" type="submit" disabled={submitting}>{submitting ? 'Enregistrement…' : 'Créer la vidéo'}</button></div>
+        <div className="video-form-actions">{video && <button className="video-button is-warning" type="button" disabled={submitting} onClick={async () => { if (!window.confirm(`Supprimer « ${video.titre} » ? Les associations de cette vidéo seront également supprimées.`)) return; setSubmitting(true); try { await deleteVideo(video.id); onCreated('La vidéo et ses associations ont été supprimées.') } catch (reason) { onCreated(reason instanceof Error ? reason.message : 'La vidéo n’a pas pu être supprimée.', 'error') } finally { setSubmitting(false) } }}>Supprimer la vidéo</button>}<button className="video-button is-secondary" type="button" onClick={onClose}>Annuler</button><button className="video-button is-primary" type="submit" disabled={submitting}>{submitting ? 'Enregistrement…' : video ? 'Enregistrer les modifications' : 'Créer la vidéo'}</button></div>
       </form>
     </section>
   </div>
 }
 
 function VideoDetailsDialog({
-  video, links, loading, chapter, onClose, onEdit, onLinksChanged,
+  video, fangaSource, links, loading, chapter, onClose, onEdit, onLinksChanged,
 }: {
   video: VideoRow
+  fangaSource?: FangaSource | null
   links: VideoLinkPayload[]
   loading: boolean
   chapter?: VideoChapterChoice
@@ -700,6 +778,7 @@ function VideoDetailsDialog({
       <span className="video-eyebrow">DÉTAILS DE LA VIDÉO</span><h2 id="video-details-title">{video.titre}</h2>
       <button className="video-button is-secondary" type="button" onClick={onEdit}>Modifier la vidéo</button>
       {source && <video className="video-detail-player" controls preload="metadata" src={source} />}
+      <div className="video-detail-source"><strong>Source du contenu</strong><FangaSourceBadge source={fangaSource} /></div>
       <p>{video.description || 'Aucune description renseignée.'}</p>
       <dl className="video-detail-grid"><div><dt>Chapitre source</dt><dd>{chapter ? `${chapter.matiere_nom} · ${chapter.domaine_nom} · ${chapter.nom}` : video.chapitre_nom}</dd></div><div><dt>Durée</dt><dd>{formatDuration(video.duree_s)}</dd></div><div><dt>Statut</dt><dd>{STATUS_LABELS[video.statut]}</dd></div></dl>
       <h3>Contenus associés</h3>
@@ -720,91 +799,6 @@ function VideoDetailsDialog({
         <div className="video-link-actions"><button className="video-button is-secondary" type="button" disabled={linkSaving} onClick={() => setEditingLinkId(null)}>Annuler</button><button className="video-button is-primary" type="button" disabled={linkSaving} onClick={() => void saveLink()}>{linkSaving ? 'Enregistrement…' : 'Enregistrer'}</button></div>
       </div>}
       {editingLinkId === null && <button className="video-button is-secondary" type="button" onClick={beginAddLink}>＋ Associer un contenu</button>}
-    </section>
-  </div>
-}
-
-function VideoEditDialog({ video, chapters, onClose, onSaved }: {
-  video: VideoRow
-  chapters: VideoChapterChoice[]
-  onClose: () => void
-  onSaved: (message: string, kind?: 'success' | 'error') => void
-}) {
-  const [title, setTitle] = useState(video.titre)
-  const [description, setDescription] = useState(video.description)
-  const [chapterId, setChapterId] = useState(String(video.chapitre))
-  const [duration, setDuration] = useState(formatDuration(video.duree_s))
-  const [status, setStatus] = useState<VideoStatus>(video.statut)
-  const [sourceUrl, setSourceUrl] = useState(video.source_url)
-  const [file, setFile] = useState<File | null>(null)
-  const [removeCurrentFile, setRemoveCurrentFile] = useState(false)
-  const [error, setError] = useState('')
-  const [saving, setSaving] = useState(false)
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const seconds = parseTime(duration)
-    if (!title.trim() || !Number.isFinite(seconds) || seconds === null || seconds <= 0) {
-      setError('Saisissez un titre et une durée valide au format mm:ss.')
-      return
-    }
-    if (sourceUrl.trim() && !/^https:\/\//i.test(sourceUrl.trim())) {
-      setError('La source doit être une adresse HTTPS.')
-      return
-    }
-    if (file && (file.size > UPLOAD_LIMIT || !/\.(mp4|webm)$/i.test(file.name))) {
-      setError('Choisissez un fichier MP4 ou WEBM de 50 Mo maximum.')
-      return
-    }
-    const values: UpdateVideoValues = {
-      titre: title.trim(), description: description.trim(), chapitre: Number(chapterId),
-      duree_s: seconds, statut: status, source_url: sourceUrl.trim(),
-    }
-    if (file) values.fichier = file
-    else if (removeCurrentFile && video.fichier_url) values.supprimer_fichier = true
-    setSaving(true)
-    setError('')
-    try {
-      await updateVideo(video.id, values)
-      onSaved('La vidéo a été mise à jour.')
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'La vidéo n’a pas pu être mise à jour.')
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  async function remove() {
-    if (saving || !window.confirm(`Supprimer « ${video.titre} » ? Les associations de cette vidéo seront également supprimées.`)) return
-    setSaving(true)
-    setError('')
-    try {
-      await deleteVideo(video.id)
-      onSaved('La vidéo et ses associations ont été supprimées.')
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'La vidéo n’a pas pu être supprimée.')
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const hasLinks = video.nombre_liens > 0
-  return <div className="video-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) onClose() }}>
-    <section className="video-dialog" role="dialog" aria-modal="true" aria-labelledby="video-edit-title">
-      <button className="video-dialog-close" type="button" onClick={onClose} disabled={saving} aria-label="Fermer">×</button>
-      <span className="video-eyebrow">ADMINISTRATION REACT</span><h2 id="video-edit-title">Modifier la vidéo</h2>
-      {error && <div className="video-inline-error" role="alert">{error}</div>}
-      <form className="video-form video-edit-form" onSubmit={(event) => void submit(event)}>
-        <label>Titre<input required maxLength={180} value={title} onChange={(event) => setTitle(event.target.value)} /></label>
-        <label>Description<textarea rows={4} value={description} onChange={(event) => setDescription(event.target.value)} /></label>
-        <label>Chapitre<select disabled={hasLinks} value={chapterId} onChange={(event) => setChapterId(event.target.value)}>{chapters.map((item) => <option key={item.id} value={item.id}>{item.matiere_nom} · {item.nom}</option>)}</select>{hasLinks && <small>Le chapitre ne peut pas être changé tant que des contenus sont associés.</small>}</label>
-        <label>Durée · mm:ss<input required value={duration} onChange={(event) => setDuration(event.target.value)} placeholder="08:20" /></label>
-        <label>Source HTTPS<input type="url" value={sourceUrl} onChange={(event) => setSourceUrl(event.target.value)} placeholder="https://…" /></label>
-        {video.fichier_url && <label className="video-check"><input type="checkbox" checked={removeCurrentFile} disabled={Boolean(file)} onChange={(event) => setRemoveCurrentFile(event.target.checked)} /> Supprimer le fichier vidéo actuel</label>}
-        <label>Remplacer le fichier · MP4 ou WEBM, 50 Mo maximum<input type="file" accept="video/mp4,video/webm,.mp4,.webm" onChange={(event) => { const selected = event.target.files?.[0] || null; setFile(selected); if (selected) setRemoveCurrentFile(false) }} /></label>
-        <label>Statut<select value={status} onChange={(event) => setStatus(event.target.value as VideoStatus)}><option value="BROUILLON">Brouillon</option><option value="PUBLIE">Publié</option><option value="ARCHIVE">Archivé</option></select></label>
-        <div className="video-form-actions"><button className="video-button is-warning" type="button" disabled={saving} onClick={() => void remove()}>Supprimer la vidéo</button><button className="video-button is-secondary" type="button" disabled={saving} onClick={onClose}>Annuler</button><button className="video-button is-primary" type="submit" disabled={saving}>{saving ? 'Enregistrement…' : 'Enregistrer'}</button></div>
-      </form>
     </section>
   </div>
 }

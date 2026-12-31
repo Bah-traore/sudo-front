@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ApiError } from '../api/client'
+import type { FangaSource } from '../api/fanga.api'
+import { FangaSource as FangaSourceBadge } from './fanga-source'
 import {
   getAdminFormSchema,
   saveAdminForm,
@@ -14,6 +16,7 @@ interface AdminModelFormDialogProps {
   deleteUrl?: string
   onClose: () => void
   onSaved: (message: string) => void
+  fangaSource?: FangaSource | null
 }
 
 function initialValue(field: AdminFormField): AdminFormValue {
@@ -40,7 +43,7 @@ function fieldErrors(reason: unknown) {
   ])) as Record<string, string>
 }
 
-export function AdminModelFormDialog({ url, deleteUrl, onClose, onSaved }: AdminModelFormDialogProps) {
+export function AdminModelFormDialog({ url, deleteUrl, onClose, onSaved, fangaSource }: AdminModelFormDialogProps) {
   const [schema, setSchema] = useState<Awaited<ReturnType<typeof getAdminFormSchema>> | null>(null)
   const [values, setValues] = useState<Record<string, AdminFormValue>>({})
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -106,6 +109,7 @@ export function AdminModelFormDialog({ url, deleteUrl, onClose, onSaved }: Admin
       <button className="admin-list-dialog-close" type="button" onClick={onClose} disabled={saving} aria-label="Fermer">×</button>
       <span className="admin-list-eyebrow">ADMINISTRATION REACT</span>
       <h2 id="admin-model-form-title">{schema?.title || 'Chargement du formulaire…'}</h2>
+      {fangaSource !== undefined && <div className="admin-model-fanga-source"><span>Source Fanga</span><FangaSourceBadge source={fangaSource} /></div>}
       {requestError && <div className="admin-model-form-error" role="alert">{requestError}</div>}
       {!schema ? (!requestError && <div role="status">Chargement…</div>) : <form onSubmit={submit}>
         <div className="admin-model-form-fields">
