@@ -160,13 +160,14 @@ export async function postForm<T>(path: string, values: Record<string, string>, 
   })
 }
 
-export async function postJSON<T>(path: string, payload: unknown) {
+export async function postJSON<T>(path: string, payload: unknown, extraHeaders: Record<string, string> = {}) {
   const token = await getCsrfToken()
   return requestJSON<T>(path, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json;charset=UTF-8',
       'X-CSRFToken': token,
+      ...extraHeaders,
     },
     body: JSON.stringify(payload),
   })

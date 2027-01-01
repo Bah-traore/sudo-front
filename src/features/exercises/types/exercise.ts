@@ -15,6 +15,16 @@ export interface ExerciseCriterion {
 }
 
 export interface ExerciseQuestion {
+  id?: number
+  logical_id?: string
+  client_key?: string
+  node_kind?: 'part' | 'question'
+  response_mode?: string
+  expected_data_type?: string
+  evaluation_rules?: Record<string, unknown>
+  diagnostic?: boolean
+  bonus?: boolean
+  feedback_policy?: 'inherit' | 'after_submission' | 'teacher_only'
   label: string
   statement_markdown: string
   statement_document?: Record<string, unknown>
@@ -36,6 +46,17 @@ export interface ExerciseQuestion {
 
 export interface ExerciseEditorData {
   id: number
+  contract_version?: 2
+  version_family_id?: string
+  version_number?: number
+  parent_exercise_id?: number | null
+  locked?: boolean
+  context_markdown: string
+  context_document: Record<string, unknown>
+  general_correction_expected_answer: string
+  general_correction_markdown: string
+  general_correction_document: Record<string, unknown>
+  feedback_policy: 'after_submission' | 'teacher_only'
   name: string
   description: string
   difficulty: string

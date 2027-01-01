@@ -5,6 +5,7 @@ import { getCurriculum } from '../../api/subjects.api'
 import { useAdminLogout, useAdminSession } from '../../app/AuthGate'
 import { useAppToast } from '../../app/providers'
 import { parseAppRoute, useAppRoute } from '../../app/router'
+import { AI_GATEWAY_NAV_GROUPS, gatewaySectionHref, gatewaySectionTitle, parseGatewayRoute } from '../../features/ai-gateway/routes'
 
 interface BreadcrumbItem {
   label: string
@@ -48,6 +49,8 @@ const assetTitles: Record<string, string> = { ...adminListTitles, sujets: 'Sujet
 export function AppShell({ children }: { children: ReactNode }) {
   const route = useAppRoute()
   const parsedRoute = parseAppRoute(route)
+  const gatewayRoute = parseGatewayRoute(route)
+  const aiGatewayActive = gatewayRoute !== null
   const session = useAdminSession()
   const logout = useAdminLogout()
   const showToast = useAppToast()
@@ -58,7 +61,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const usersActive = route === '#/users'
   const cleSignatureActive = route === '#/cles-signature'
   const canManageUsers = session?.permissions.includes('users.manage') ?? false
-  const pageTitle = dashboardActive
+  const pageTitle = gatewayRoute
+    ? gatewaySectionTitle(gatewayRoute)
+    : dashboardActive
     ? 'Tableau de bord'
     : usersActive
       ? 'Utilisateurs'
@@ -257,6 +262,36 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span>Clés de signature</span>
               {cleSignatureActive && <span className="nav-indicator" />}
             </a>
+          )}
+          {session?.role === 'superadmin' && (
+            <details className="nav-group" open={aiGatewayActive}>
+              <summary className={'nav-link nav-group-summary' + (aiGatewayActive ? ' nav-link-active' : '')}>
+                <span className="nav-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M12 3.5 14 8l4.5 1.5L14 11l-2 4.5L10 11 5.5 9.5 10 8z" /><path d="M18 14.5 19 17l2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" /></svg>
+                </span>
+                <span>Gest AI Gateway</span><span className="nav-group-chevron" aria-hidden="true">⌄</span>
+              </summary>
+              <div className="nav-submenu">
+                {AI_GATEWAY_NAV_GROUPS.map((group) => (
+                  <div className="nav-submenu-section" key={group.title}>
+                    <div className="nav-submenu-label">{group.title}</div>
+                    {group.sections.map((section) => {
+                      const active = gatewayRoute?.invalid !== true && gatewayRoute?.section === section.key
+                      return (
+                        <a
+                          className={'nav-sub-link' + (active ? ' nav-sub-link-active' : '')}
+                          href={gatewaySectionHref(section.key)}
+                          aria-current={active ? 'page' : undefined}
+                          key={section.key}
+                        >
+                          {section.title}
+                        </a>
+                      )
+                    })}
+                  </div>
+                ))}
+              </div>
+            </details>
           )}
           {canManageUsers && (
             <a className={'nav-link' + (usersActive ? ' nav-link-active' : '')} href="#/users" aria-current={usersActive ? 'page' : undefined}>

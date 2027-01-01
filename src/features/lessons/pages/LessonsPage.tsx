@@ -225,7 +225,7 @@ export function LessonsPage({ routeCurriculumId, routeSubjectId, routeChapterId,
             <div className="inline-error" role="alert">
               <span>{error}</span>
               {error.toLowerCase().includes('superadmin') && (
-                <a href="/superadmin/login/" target="_blank" rel="noreferrer">Ouvrir la connexion</a>
+                <a href="/superadmin/">Recharger l’espace superadmin</a>
               )}
             </div>
           ) : <div className="curriculum-filters">

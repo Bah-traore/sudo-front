@@ -136,9 +136,6 @@ export function LoginForm() {
           </button>
         </form>
         )}
-        <a className="auth-retry" href="/superadmin/login/" target="_blank" rel="noreferrer">
-          Ouvrir aussi l’interface Django actuelle ↗
-        </a>
       </section>
     </div>
   )

@@ -8,6 +8,8 @@ import { ReferenceNationalPage } from '../features/reference-national/ReferenceN
 import { AdminListPage } from '../features/admin-list-page'
 import { VideosPage } from '../features/videos-page'
 import { useAdminSession } from './AuthGate'
+import { GatewayConsolePage } from '../features/ai-gateway/pages/GatewayConsolePage'
+import { parseGatewayRoute } from '../features/ai-gateway/routes'
 
 const LessonEditor = lazy(() => import('../features/lessons/editor/LessonEditor').then((module) => ({ default: module.LessonEditor })))
 const ExerciseEditorPage = lazy(() => import('../features/exercises/pages/ExerciseEditorPage').then((module) => ({ default: module.ExerciseEditorPage })))
@@ -104,6 +106,21 @@ export function AppRouter() {
   const route = useAppRoute()
   const session = useAdminSession()
   const parsedRoute = parseAppRoute(route)
+  const gatewayRoute = parseGatewayRoute(route)
+
+  if (gatewayRoute) {
+    if (session?.role !== 'superadmin') {
+      return (
+        <section className="route-placeholder">
+          <span className="eyebrow">GEST AI GATEWAY</span>
+          <h1>Accès réservé</h1>
+          <p>Cette console est réservée au rôle Superadmin existant.</p>
+          <a className="button button-primary" href="#/dashboard">Retour au tableau de bord</a>
+        </section>
+      )
+    }
+    return <GatewayConsolePage route={gatewayRoute} />
+  }
 
   if (route === '#/dashboard') {
     return <DashboardPage />

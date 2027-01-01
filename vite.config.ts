@@ -17,7 +17,8 @@ const djangoProxy: ProxyOptions = {
 }
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  base: command === 'build' ? '/static/superadmin/' : '/',
   devtools: {
     // Remove this `apply` property to enable devtools for build as well
     apply: 'serve',
@@ -30,4 +31,4 @@ export default defineConfig({
       '/media': djangoProxy,
     },
   },
-})
+}))
